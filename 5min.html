@@ -1,0 +1,3170 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Harness Relay 5 分鐘簡易版｜指揮你的 AI 團隊</title>
+  <style>
+    /* ==== 1 TOKENS ==== */
+    :root{
+      /* 色彩 */
+      --c-paper:#FBF6EC; --c-paper-2:#FFFDF8; --c-backdrop:#EDE3D1; --c-line:#D8CCBA;
+      --c-ink:#2A2421; --c-ink-2:#554A42; --c-ink-3:#6E6259;
+      --c-orange:#D0632A; --c-orange-ink:#9C400C; --c-orange-tint:#F5CDAA;
+      --c-sage:#5F8F62;   --c-sage-ink:#355F3C;   --c-sage-tint:#C8DBBC;
+      --c-blue:#4A7FB0;   --c-blue-ink:#285683;   --c-blue-tint:#C2D7EB;
+      --c-butter:#F4CF5D; --c-dust:#E2D9CC; --c-dust-line:#928679;
+      --c-focus:var(--c-blue-ink);
+      /* 字體 */
+      --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",sans-serif;
+      /* 舞台與單位（u = 舞台寬 1%） */
+      --notes-h:0px;
+      --stage-w:min(100vw, calc((100dvh - var(--notes-h)) * 16 / 9));
+      --stage-h:calc(var(--stage-w) * 9 / 16);
+      --u:calc(var(--stage-w) / 100);
+      /* 字級 */
+      --fs-display:calc(var(--u) * 6.2); --fs-h1:calc(var(--u) * 4.4); --fs-h2:calc(var(--u) * 3.2);
+      --fs-body:calc(var(--u) * 2.6); --fs-small:calc(var(--u) * 2); --fs-meta:calc(var(--u) * 1.4);
+      --lh-tight:1.25; --lh-body:1.6;
+      /* 間距與安全區 */
+      --sp-1:calc(var(--u) * .8); --sp-2:calc(var(--u) * 1.6); --sp-3:calc(var(--u) * 2.4);
+      --sp-4:calc(var(--u) * 3.2); --sp-5:calc(var(--u) * 4.8); --sp-6:calc(var(--u) * 6.4);
+      --pad-x:calc(var(--u) * 6); --pad-top:calc(var(--u) * 4.8); --pad-bottom:calc(var(--u) * 5.6);
+      /* 筆觸、圓角、錯位 */
+      --sw-1:calc(var(--u) * .34); --sw-2:calc(var(--u) * .24); --sw-3:calc(var(--u) * .16);
+      --r-1:calc(var(--u) * .8); --r-2:calc(var(--u) * 1.6);
+      --r-card:calc(var(--u)*1.8) calc(var(--u)*1.2) calc(var(--u)*2) calc(var(--u)*1.1) / calc(var(--u)*1.3) calc(var(--u)*1.9) calc(var(--u)*1.1) calc(var(--u)*1.7);
+      --offset:calc(var(--u) * .6);
+      /* 動態與操控 UI（UI 用 px，內容用 u） */
+      --dur-1:180ms; --dur-2:280ms; --ease:cubic-bezier(.3,.7,.2,1);
+      --tap:44px; --z-progress:10; --z-controls:20; --z-notes:30;
+    }
+
+    /* ==== 2 BASE ==== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--c-ink);
+      background: var(--c-backdrop);
+      line-break: strict;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+    h1, h2, h3, .display, .title {
+      text-wrap: balance;
+      letter-spacing: 0.02em;
+    }
+    p, li, .lead, .caption, .ix-caption {
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+    :focus-visible {
+      outline: 3px solid var(--c-focus);
+      outline-offset: 3px;
+    }
+    :focus:not(:focus-visible) { outline: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 文字與卡片元件 */
+    .kicker {
+      font-size: var(--fs-small);
+      font-weight: 700;
+      color: var(--c-orange-ink);
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+    .title {
+      font-size: var(--fs-h1);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: var(--lh-tight);
+    }
+    .display {
+      font-size: var(--fs-display);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: var(--lh-tight);
+    }
+    .lead {
+      font-size: var(--fs-body);
+      font-weight: 400;
+      color: var(--c-ink-2);
+      line-height: var(--lh-body);
+      letter-spacing: 0.02em;
+      max-width: 22em;
+    }
+    .caption {
+      font-size: var(--fs-small);
+      font-weight: 400;
+      color: var(--c-ink-2);
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+    .hl {
+      background: linear-gradient(transparent 58%, var(--c-butter) 58% 92%, transparent 92%);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding: 0 0.08em;
+    }
+    .em {
+      color: var(--c-orange-ink);
+    }
+    .big-num {
+      font-size: var(--fs-display);
+      font-weight: 700;
+      color: var(--c-orange-ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .points {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      font-size: var(--fs-body);
+      font-weight: 400;
+      line-height: var(--lh-body);
+      letter-spacing: 0.02em;
+      max-width: 22em;
+    }
+    .points li {
+      position: relative;
+      padding-left: var(--sp-4);
+    }
+    .points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.78em;
+      width: var(--sp-2);
+      height: var(--sw-1);
+      background: var(--c-orange);
+      border-radius: var(--sw-1);
+      transform: translateY(-50%) rotate(-3deg);
+    }
+    .card {
+      background: var(--c-paper-2);
+      border: var(--sw-1) solid var(--c-ink);
+      border-radius: var(--r-card);
+      box-shadow: var(--offset) var(--offset) 0 var(--tone, var(--c-orange-tint));
+      padding: var(--sp-2) var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+    .card h3 {
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: 1.35;
+    }
+    .notes {
+      display: none !important;
+    }
+
+    /* ==== 3 ENGINE ==== */
+    .deck {
+      position: relative;
+      width: 100%;
+      background: var(--c-backdrop);
+    }
+    .deck.is-fullscreen,
+    :root:has(.deck.is-fullscreen),
+    :root.is-fullscreen {
+      --c-backdrop: var(--c-paper);
+    }
+    .deck-viewport {
+      position: relative;
+      width: 100%;
+      touch-action: pan-y;
+    }
+    .deck-stage {
+      position: relative;
+      width: var(--stage-w);
+      background: var(--c-paper);
+    }
+    .slide {
+      width: 100%;
+      background: var(--c-paper);
+      padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .slide-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      flex: 0 0 auto;
+    }
+    .slide-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* 無 JS 退場：每頁直向排開、操控列隱藏 */
+    .deck:not([data-ready]) .deck-stage {
+      width: min(100%, var(--stage-w));
+      margin: var(--sp-3) auto;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .deck:not([data-ready]) .slide {
+      min-height: var(--stage-h);
+      border: var(--sw-2) solid var(--c-line);
+    }
+    .deck:not([data-ready]) .deck-controls,
+    .deck:not([data-ready]) .deck-progress,
+    .deck:not([data-ready]) .deck-notes {
+      display: none;
+    }
+
+    /* 螢幕舞台模式（啟用 JS 時） */
+    @media screen {
+      html:has(.deck[data-ready]),
+      body:has(.deck[data-ready]) {
+        height: 100%;
+        overflow: hidden;
+      }
+      .deck[data-ready] {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .deck[data-ready] .deck-viewport {
+        height: calc(100dvh - var(--notes-h));
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .deck[data-ready] .deck-stage {
+        height: var(--stage-h);
+        overflow: hidden;
+        box-shadow: 0 0 0 1px var(--c-line);
+      }
+      .deck[data-ready].is-fullscreen .deck-stage {
+        box-shadow: none;
+      }
+      .deck[data-ready] .slide {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .deck[data-ready] .slide.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .deck[data-ready][data-dir="next"] .slide.is-active {
+        animation: deck-in-next var(--dur-2) var(--ease) both;
+      }
+      .deck[data-ready][data-dir="prev"] .slide.is-active {
+        animation: deck-in-prev var(--dur-2) var(--ease) both;
+      }
+    }
+
+    @keyframes deck-in-next {
+      from { opacity: 0; transform: translateX(calc(var(--u) * 1.5)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes deck-in-prev {
+      from { opacity: 0; transform: translateX(calc(var(--u) * -1.5)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* 進度條 */
+    .deck-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: max(4px, calc(var(--u) * 0.4));
+      background: var(--c-line);
+      z-index: var(--z-progress);
+      pointer-events: none;
+    }
+    .deck-progress-bar {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--c-orange);
+      transition: width var(--dur-2) var(--ease);
+    }
+
+    /* 操控列（舞台模式） */
+    .deck-controls {
+      position: fixed;
+      right: calc(max(0px, (100vw - var(--stage-w)) / 2) + max(8px, var(--sp-2)));
+      bottom: calc(var(--notes-h) + max(0px, (100dvh - var(--notes-h) - var(--stage-h)) / 2) + max(6px, calc(var(--u) * 0.6)));
+      z-index: var(--z-controls);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      background: var(--c-paper-2);
+      border: 1.5px solid var(--c-line);
+      border-radius: 999px;
+      opacity: 0.55;
+      transition: opacity var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+    }
+    .deck-controls:hover,
+    .deck-controls:focus-within {
+      opacity: 1;
+      border-color: var(--c-ink);
+    }
+    .deck-btn {
+      min-width: var(--tap);
+      min-height: var(--tap);
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--c-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+    }
+    .deck-btn:hover:not(:disabled) {
+      background: var(--c-backdrop);
+    }
+    .deck-btn[aria-pressed="true"] {
+      background: var(--c-ink);
+      color: var(--c-paper);
+    }
+    .deck-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .deck-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+    .deck-counter {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--c-ink-3);
+      font-variant-numeric: tabular-nums;
+      min-width: 3.4em;
+      text-align: center;
+      padding: 0 4px;
+      user-select: none;
+    }
+    .deck-btn[hidden] {
+      display: none !important;
+    }
+    @media (hover: none), (pointer: coarse) {
+      .deck-controls { opacity: 1; }
+    }
+    .deck.is-fullscreen.is-idle {
+      cursor: none;
+    }
+    .deck.is-fullscreen.is-idle .deck-controls {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==== 4 LAYOUTS ==== */
+    .l-cover {
+      display: grid;
+      grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+      align-items: center;
+      gap: var(--sp-4);
+    }
+    .l-cover .cover-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .l-cover .cover-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .l-statement {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--sp-4);
+    }
+    .l-statement .lead {
+      margin-inline: auto;
+    }
+
+    .l-split .slide-body {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: var(--sp-4);
+    }
+    .l-split.is-flip .slide-body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .l-split.is-flip .split-visual {
+      order: -1;
+    }
+    .l-split .split-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .l-split .split-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .l-cards .cards,
+    .l-cards .slide-body:has(> .card) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: var(--sp-3);
+      align-items: stretch;
+      align-content: center;
+    }
+
+    .flow {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      width: 100%;
+    }
+    .flow-step {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--sp-2);
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: 1.35;
+    }
+    .flow-arrow {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-arrow svg {
+      width: calc(var(--sp-2) * 4.2);
+      height: auto;
+      display: block;
+    }
+
+    .l-compare {
+      gap: var(--sp-2);
+    }
+    .l-compare .slide-body {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .l-end {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--sp-4);
+    }
+    .l-end .end-url {
+      font-size: var(--fs-h1);
+      font-weight: 700;
+      color: var(--c-orange-ink);
+      letter-spacing: 0.02em;
+      overflow-wrap: anywhere;
+    }
+    .l-end .points {
+      text-align: left;
+      margin-inline: auto;
+    }
+
+    /* ==== 5 SVG ==== */
+    .sk-sprite{position:absolute;width:0;height:0;overflow:hidden}
+    .sk{fill:none;stroke:var(--sk-stroke,var(--c-ink));stroke-width:var(--sw-1);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+    .sk-2{stroke-width:var(--sw-2)} .sk-3{stroke-width:var(--sw-3)}
+    .blob{fill:var(--tone,var(--c-orange-tint));stroke:none}
+    .accent{fill:var(--tone-strong,var(--c-orange))}
+    .accent-line{stroke:var(--tone-strong,var(--c-orange-ink))}
+    .paper{fill:var(--c-paper-2)}
+    .ink{fill:var(--c-ink)}
+    .sk-label{font-family:var(--font-sans);font-size:20px;font-weight:700;fill:var(--c-ink)}
+    .t-orange{--tone:var(--c-orange-tint);--tone-strong:var(--c-orange)}
+    .t-sage{--tone:var(--c-sage-tint);--tone-strong:var(--c-sage)}
+    .t-blue{--tone:var(--c-blue-tint);--tone-strong:var(--c-blue)}
+    .t-butter{--tone:var(--c-butter);--tone-strong:var(--c-orange)}
+    .t-dust{--tone:var(--c-dust);--tone-strong:var(--c-dust-line)}
+    .is-before{--sk-stroke:var(--c-dust-line)}
+    .is-before .sk{stroke:var(--c-dust-line)}   /* 「以前」狀態：整組線稿轉灰 */
+
+    .illus {
+      width: min(100%, calc(var(--u) * var(--illus-w, 50)));
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .ico {
+      width: calc(var(--sp-3) * 3.6);
+      max-width: 100%;
+      height: auto;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    /* ==== 6 IX ==== */
+    .ix {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    /* 元件 A：雙模式切換 ix-toggle */
+    .ix-switch {
+      display: inline-flex;
+      align-self: center;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--sp-1);
+      padding: calc(var(--sw-2) * 1.4);
+      background: var(--c-paper-2);
+      border: var(--sw-2) solid var(--c-ink);
+      border-radius: 999px;
+      box-shadow: var(--offset) var(--offset) 0 var(--c-line);
+      flex: 0 0 auto;
+    }
+    .ix-option {
+      min-height: max(var(--tap), calc(var(--u) * 4.4));
+      min-width: var(--tap);
+      padding: 0 var(--sp-3);
+      border: 0;
+      border-radius: 999px;
+      background: var(--c-paper-2);
+      color: var(--c-ink);
+      font-family: var(--font-sans);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+    }
+    .ix-option[aria-pressed="true"] {
+      background: var(--c-ink);
+      color: var(--c-paper);
+    }
+
+    /* 元件 B：步驟對照 ix-steps */
+    .ix-steps[data-ready] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--sp-2);
+    }
+    .ix-steps[data-ready] .ix-steps-nav {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .ix-steps[data-ready] .ix-next {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+    .ix-steps[data-ready] .ix-panes {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .ix-steps-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sp-1) 0;
+    }
+    .ix-steps-nav li {
+      display: flex;
+      align-items: center;
+    }
+    .ix-steps-nav li:not(:last-child)::after {
+      content: "";
+      display: block;
+      width: var(--sp-4);
+      height: var(--sw-2);
+      background: var(--c-ink);
+      border-radius: var(--sw-2);
+      margin-inline: var(--sp-2);
+    }
+    .ix-steps-nav li:has(.is-done):not(:last-child)::after {
+      background: var(--c-sage);
+    }
+    .ix-step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      min-height: var(--tap);
+      min-width: var(--tap);
+      padding: 0 var(--sp-1) 0 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--c-ink-2);
+      font-family: var(--font-sans);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .ix-step-btn[aria-current="step"],
+    .ix-step-btn.is-done {
+      color: var(--c-ink);
+    }
+    .ix-step-no {
+      display: inline-grid;
+      place-items: center;
+      width: max(var(--tap), calc(var(--u) * 4.4));
+      height: max(var(--tap), calc(var(--u) * 4.4));
+      border-radius: 52% 48% 49% 51% / 48% 52% 48% 52%;
+      border: var(--sw-2) solid var(--c-ink);
+      background: var(--c-paper-2);
+      color: var(--c-ink);
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      flex: 0 0 auto;
+      transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+    }
+    .ix-step-btn[aria-current="step"] .ix-step-no {
+      background: var(--c-ink);
+      color: var(--c-paper);
+    }
+    .ix-step-btn.is-done .ix-step-no {
+      background: var(--c-sage-tint);
+      color: transparent;
+    }
+    .ix-step-btn.is-done .ix-step-no::after {
+      content: "";
+      position: absolute;
+      width: 0.42em;
+      height: 0.72em;
+      border-right: var(--sw-1) solid var(--c-ink);
+      border-bottom: var(--sw-1) solid var(--c-ink);
+      transform: translateY(-10%) rotate(42deg);
+    }
+    .ix-next {
+      min-height: max(var(--tap), calc(var(--u) * 4.4));
+      padding: 0 var(--sp-3);
+      border: var(--sw-2) solid var(--c-ink);
+      border-radius: 999px;
+      background: var(--c-paper-2);
+      color: var(--c-ink);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      box-shadow: var(--offset) var(--offset) 0 var(--c-orange-tint);
+      white-space: nowrap;
+    }
+    .ix-next:hover:not(:disabled) {
+      background: var(--c-ink);
+      color: var(--c-paper);
+    }
+    .ix-next:disabled {
+      box-shadow: none;
+      opacity: 0.4;
+    }
+
+    /* 互動內容面板 */
+    .ix-panes {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+    .ix-pane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-3);
+      background: var(--c-paper-2);
+      border: var(--sw-1) solid var(--c-ink);
+      border-radius: var(--r-card);
+      box-shadow: var(--offset) var(--offset) 0 var(--tone, var(--c-orange-tint));
+      min-height: 0;
+    }
+    .ix-figure {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(var(--u) * 20);
+      height: auto;
+      min-height: 0;
+      flex: 0 1 auto;
+      display: block;
+    }
+    .ix-caption {
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: 1.4;
+      text-align: center;
+      text-wrap: balance;
+      letter-spacing: 0.02em;
+      flex: 0 0 auto;
+    }
+
+    /* 啟用 JS（螢幕）：面板疊放切換、高度不跳動 */
+    @media screen {
+      .ix[data-ready] .ix-panes {
+        display: grid;
+        height: 100%;
+      }
+      .ix[data-ready] .ix-pane {
+        grid-area: 1 / 1;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity var(--dur-1) var(--ease), visibility 0s linear var(--dur-1);
+      }
+      .ix[data-ready] .ix-pane.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity var(--dur-1) var(--ease), visibility 0s linear 0s;
+      }
+    }
+
+    /* 無 JS 退場：互動元件全部並排顯示並附標籤 */
+    .ix:not([data-ready]) .ix-switch,
+    .ix:not([data-ready]) .ix-steps-nav,
+    .ix:not([data-ready]) .ix-next {
+      display: none;
+    }
+    .ix:not([data-ready]) .ix-panes {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: var(--sp-3);
+      align-items: stretch;
+    }
+    .ix-steps:not([data-ready]) .ix-panes {
+      gap: var(--sp-5);
+    }
+    .ix:not([data-ready]) .ix-pane {
+      position: relative;
+      justify-content: space-between;
+    }
+    .ix:not([data-ready]) .ix-pane::before {
+      content: attr(data-label);
+      display: inline-block;
+      align-self: flex-start;
+      padding: calc(var(--sp-1) * 0.5) var(--sp-2);
+      border-radius: var(--r-1);
+      background: var(--tone, var(--c-orange-tint));
+      border: var(--sw-2) solid var(--c-ink);
+      color: var(--c-ink);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+    .ix-steps:not([data-ready]) .ix-pane:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      left: calc(100% + var(--sp-5) / 2);
+      transform: translate(-50%, -50%);
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      color: var(--c-ink);
+      line-height: 1;
+    }
+
+    /* ==== 7 NOTES ==== */
+    .deck-notes {
+      display: none;
+    }
+    @media screen and (min-width: 641px) and (min-height: 401px) {
+      :root:has(.deck.is-notes-open),
+      :root.is-notes-open {
+        --notes-h: clamp(220px, 34dvh, 380px);
+      }
+      .deck.is-notes-open .deck-notes {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--notes-h);
+        z-index: var(--z-notes);
+        background: var(--c-paper-2);
+        border-top: max(2px, var(--sw-2)) solid var(--c-ink);
+        color: var(--c-ink);
+      }
+    }
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 18px;
+      border-bottom: 1px solid var(--c-line);
+      flex: 0 0 auto;
+    }
+    .notes-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--c-ink);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .notes-close {
+      flex: 0 0 auto;
+    }
+    .notes-timing {
+      padding: 6px 18px;
+      background: var(--c-paper);
+      border-bottom: 1px solid var(--c-line);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+    .notes-time-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--c-ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .notes-time-warn {
+      color: var(--c-orange-ink);
+    }
+    .notes-timeline {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--c-line);
+      overflow: hidden;
+    }
+    .notes-timeline-done {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background: var(--c-dust-line);
+    }
+    .notes-timeline-now {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--c-orange);
+    }
+    .notes-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 18px;
+      font-size: clamp(16px, 1.4vw, 22px);
+      line-height: 1.75;
+      color: var(--c-ink);
+    }
+    .notes-body > * {
+      max-width: 70ch;
+    }
+    .notes-body p + p {
+      margin-top: 0.55em;
+    }
+    .notes-body .cue {
+      color: var(--c-orange-ink);
+      font-weight: 700;
+      font-size: 0.92em;
+    }
+    .notes-empty {
+      color: var(--c-ink-3);
+    }
+    .notes-foot {
+      padding: 5px 18px 6px;
+      border-top: 1px solid var(--c-line);
+      font-size: 14px;
+      color: var(--c-ink-3);
+      flex: 0 0 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==== 8 REFLOW ==== */
+    @media screen and (max-width: 640px), screen and (max-height: 400px) {
+      :root {
+        --notes-h: 0px;
+        --u: 4px;
+        --fs-display: clamp(30px, 8.5vw, 40px);
+        --fs-h1: clamp(24px, 6.8vw, 32px);
+        --fs-h2: clamp(20px, 5.4vw, 26px);
+        --fs-body: clamp(16px, 4.4vw, 19px);
+        --fs-small: 15px;
+        --fs-meta: 13px;
+        --sp-1: 6px;
+        --sp-2: 12px;
+        --sp-3: 18px;
+        --sp-4: 24px;
+        --sp-5: 32px;
+        --sp-6: 44px;
+        --pad-x: 18px;
+        --pad-top: 24px;
+        --pad-bottom: 24px;
+        --sw-1: 2.6px;
+        --sw-2: 2px;
+        --sw-3: 1.4px;
+        --r-1: 6px;
+        --r-2: 12px;
+        --r-card: 14px 10px 16px 9px / 10px 15px 9px 14px;
+        --offset: 5px;
+      }
+      html, body,
+      html:has(.deck[data-ready]),
+      body:has(.deck[data-ready]) {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: var(--c-paper);
+      }
+      .deck,
+      .deck[data-ready] {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        background: var(--c-paper);
+      }
+      .deck[data-ready] .deck-viewport {
+        display: block;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        padding-top: 4px;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+      }
+      .deck[data-ready] .deck-stage {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        box-shadow: none;
+        background: var(--c-paper);
+      }
+      .deck[data-ready] .slide {
+        position: relative;
+        inset: auto;
+        height: auto;
+        min-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+        overflow: visible;
+        padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+      }
+      .deck[data-ready] .slide:not(.is-active) {
+        display: none;
+      }
+      .deck-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: auto;
+        height: 4px;
+        z-index: var(--z-controls);
+      }
+      .deck-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        min-height: calc(64px + env(safe-area-inset-bottom));
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: var(--c-paper-2);
+        border: 0;
+        border-top: 2px solid var(--c-ink);
+        border-radius: 0;
+        justify-content: space-between;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+      .deck-counter {
+        font-size: var(--fs-meta);
+      }
+
+      /* 版型收合為單欄 */
+      .l-cover {
+        grid-template-columns: 1fr;
+        align-content: start;
+        gap: var(--sp-4);
+      }
+      .l-split .slide-body,
+      .l-split.is-flip .slide-body {
+        grid-template-columns: 1fr;
+      }
+      .l-split.is-flip .split-visual {
+        order: 0;
+      }
+      .l-cards .cards,
+      .l-cards .slide-body:has(> .card) {
+        grid-auto-flow: row;
+        grid-template-columns: 1fr;
+      }
+      .flow {
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+      .flow-arrow {
+        width: 44px;
+        height: 44px;
+      }
+      .flow-arrow svg {
+        width: 40px;
+        transform: rotate(90deg);
+      }
+      .illus {
+        width: min(100%, 420px);
+        margin-inline: auto;
+      }
+
+      /* 互動元件直向排版 */
+      .ix {
+        height: auto;
+      }
+      .ix-switch {
+        max-width: 100%;
+      }
+      .ix-option {
+        padding: 0 14px;
+      }
+      .ix-steps[data-ready] {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        gap: var(--sp-2);
+      }
+      .ix-steps[data-ready] .ix-steps-nav {
+        grid-column: 1;
+        grid-row: 1;
+        justify-content: flex-start;
+        gap: 8px 10px;
+      }
+      .ix-steps[data-ready] .ix-panes {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .ix-steps[data-ready] .ix-next {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: stretch;
+        width: 100%;
+      }
+      .ix-steps-nav li:not(:last-child)::after {
+        display: none;
+      }
+      .ix-pane {
+        padding: var(--sp-2);
+      }
+      .ix-figure {
+        width: 100%;
+        max-width: 420px;
+        max-height: none;
+      }
+      .ix:not([data-ready]) .ix-panes {
+        grid-auto-flow: row;
+        grid-template-columns: 1fr;
+      }
+      .ix-steps:not([data-ready]) .ix-pane:not(:last-child)::after {
+        display: none;
+      }
+
+      /* 閱讀模式備忘錄：底部抽屜 */
+      .deck.is-notes-open .deck-notes {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 60dvh;
+        max-height: calc(100dvh - 48px);
+        z-index: var(--z-notes);
+        background: var(--c-paper-2);
+        border-top: 2px solid var(--c-ink);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 0 var(--c-line);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .notes-head,
+      .notes-timing,
+      .notes-body,
+      .notes-foot {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ==== 9 PRINT ==== */
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    @media print {
+      :root {
+        --notes-h: 0px;
+        --stage-w: 13.333in;
+        --stage-h: 7.5in;
+      }
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        transition: none !important;
+        animation: none !important;
+      }
+      html, body {
+        width: 13.333in;
+        height: auto;
+        overflow: visible;
+        background: var(--c-paper);
+        margin: 0;
+        padding: 0;
+      }
+      .deck, .deck-viewport, .deck-stage {
+        position: static !important;
+        display: block !important;
+        width: 13.333in !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+        background: var(--c-paper) !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .deck-controls, .deck-progress, .deck-notes, .deck-live, .notes,
+      .ix-switch, .ix-steps-nav, .ix-next {
+        display: none !important;
+      }
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .slide:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      /* 列印時互動元件自動並排完整呈現 */
+      .ix,
+      .ix-steps[data-ready] {
+        display: block !important;
+        height: 100%;
+      }
+      .ix .ix-panes,
+      .ix[data-ready] .ix-panes {
+        display: grid !important;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: var(--sp-3);
+        width: 100%;
+        height: 100%;
+        align-items: stretch;
+      }
+      .ix-steps .ix-panes,
+      .ix-steps[data-ready] .ix-panes {
+        gap: var(--sp-5);
+      }
+      .ix .ix-pane,
+      .ix[data-ready] .ix-pane {
+        grid-area: auto !important;
+        position: relative !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--sp-2);
+      }
+      .ix .ix-pane::before {
+        content: attr(data-label);
+        display: inline-block;
+        align-self: flex-start;
+        padding: calc(var(--sp-1) * 0.5) var(--sp-2);
+        border-radius: var(--r-1);
+        background: var(--tone, var(--c-orange-tint));
+        border: var(--sw-2) solid var(--c-ink);
+        color: var(--c-ink);
+        font-size: var(--fs-small);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+      }
+      .ix-steps .ix-pane:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        top: 50%;
+        left: calc(100% + var(--sp-5) / 2);
+        transform: translate(-50%, -50%);
+        font-size: var(--fs-h2);
+        font-weight: 700;
+        color: var(--c-ink);
+        line-height: 1;
+      }
+      .ix .ix-figure {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(var(--u) * 21);
+      }
+      .ix-steps .ix-caption {
+        font-size: var(--fs-small);
+      }
+    }
+
+    /* ==== DECK OVERRIDES（下游只在這裡加樣式） ==== */
+    /* 5min.html 專屬樣式。原則：只用 TOKENS 的色票／字級／間距／筆觸；
+       15 分鐘版可整段沿用「0 共用」「元件 1」「元件 2」三組。 */
+
+    /* ---------- 0 共用小元件 ---------- */
+    .drop{fill:var(--c-blue-tint)}              /* 汗滴 */
+    .hlbar{fill:var(--c-butter)}                /* 螢光筆色塊 */
+    .print-only{display:none}
+    .nw{display:inline-block}                        /* 片語不拆行：手機換行時只在逗號後斷開 */
+    .notes-body .skip{color:var(--c-ink-2)}          /* 講稿【可省】句 */
+
+    /* 封面底部品牌列：舞台左下保留區（design-system §7.3） */
+    .brand-bar{
+      position:absolute; left:var(--pad-x); bottom:calc(var(--pad-bottom) * .34);
+      max-width:55%; margin:0;
+      font-size:var(--fs-meta); font-weight:700; letter-spacing:.06em; line-height:1.3;
+      color:var(--c-ink-2);
+    }
+    /* 「示意」小字（design-system §4） */
+    .tag-demo{font-size:var(--fs-small); font-weight:400; color:var(--c-ink-2); letter-spacing:.02em; line-height:1.4}
+    /* 圈圈數字：不用 ①②③ 字元，避免投影機電腦缺字 */
+    .num{
+      display:inline-grid; place-items:center; width:1.55em; height:1.55em; margin:0 .12em;
+      border:var(--sw-2) solid currentColor; border-radius:52% 48% 50% 50% / 49% 52% 48% 51%;
+      font-size:.8em; font-weight:700; line-height:1; font-variant-numeric:tabular-nums;
+      vertical-align:.06em; flex:0 0 auto;
+    }
+    /* 帶手繪小圖示的條列（取代短橫線） */
+    .points.has-ico{gap:var(--sp-3)}
+    .points.has-ico li{padding-left:0; display:flex; align-items:center; gap:var(--sp-2)}
+    .points.has-ico li::before{content:none}
+    .points.has-ico .ico{width:calc(var(--sp-3) * 2.3)}
+    /* 確認卡「需要你決定」：HTML 大字版（design-system §7.1，不畫進 SVG） */
+    .confirm{
+      display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center;
+      gap:var(--sp-1) var(--sp-2); padding:var(--sp-1) var(--sp-2);
+      background:var(--c-paper-2); border:var(--sw-2) solid var(--c-ink); border-radius:var(--r-card);
+      box-shadow:var(--offset) var(--offset) 0 var(--c-sage-tint);
+      font-size:var(--fs-small); font-weight:700; line-height:1.3; color:var(--c-ink);
+    }
+    .confirm-title{display:inline-flex; align-items:center; gap:.3em; white-space:nowrap}
+    .confirm-title::before{
+      content:"!"; display:inline-grid; place-items:center; width:1.3em; height:1.3em;
+      border-radius:50%; background:var(--c-orange-ink); color:var(--c-paper); font-size:.85em;
+    }
+    .confirm-btns{display:inline-flex; gap:var(--sp-1)}
+    .confirm-btn{padding:.12em .7em; border:var(--sw-2) solid var(--c-ink); border-radius:999px; white-space:nowrap; background:var(--c-paper-2)}
+    .confirm-btn.is-yes{background:var(--c-sage-tint)}
+
+    @keyframes ix-rise{from{opacity:0; transform:translateY(calc(var(--sp-1) * 1))} to{opacity:1; transform:none}}
+    @keyframes ix-pop{0%{opacity:0; transform:scale(.86)} 70%{opacity:1; transform:scale(1.04)} 100%{opacity:1; transform:none}}
+
+    /* ---------- 5-1 封面 ---------- */
+    .s-cover .cover-text{gap:var(--sp-3)}
+    .s-cover .lead{max-width:none}
+
+    /* ---------- 5-2 痛點 ---------- */
+    .s-pain .slide-body{grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
+
+    /* ---------- 元件 1：一個 AI vs. AI 小組（ix-toggle，5-3／15-3 共用） ---------- */
+    .ix-team .ix-bar{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2) var(--sp-4); flex-wrap:wrap; flex:0 0 auto}
+    .ix-team .ix-task{font-size:var(--fs-small); font-weight:700; line-height:1.4; color:var(--c-ink)}
+    .ix-team .ix-task b{color:var(--c-orange-ink)}
+    .ix-team .ix-task .tag-demo{display:block; font-weight:400}
+    .ix-team .ix-switch{align-self:auto}
+    .ix-team .ix-pane{
+      display:grid; grid-template-columns:minmax(0,33fr) minmax(0,52fr);
+      grid-template-areas:"fig list" "card concl";
+      align-items:center; justify-items:start; column-gap:var(--sp-4); row-gap:var(--sp-2);
+      padding:var(--sp-2) var(--sp-3);
+    }
+    .ix-team .ix-figure{grid-area:fig; width:100%; max-height:calc(var(--sp-3) * 6); justify-self:center}
+    .ix-team .ix-list{grid-area:list; list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-small); line-height:1.45}
+    .ix-team .ix-list li{display:flex; align-items:baseline; gap:var(--sp-1)}
+    .ix-team .confirm{grid-area:card; justify-self:center}
+    .ix-team .ix-caption{grid-area:concl; font-size:var(--fs-h2); text-align:left; line-height:1.3}
+    /* 圓桌頁：確認卡與結語同一橫列，避免窄左欄把卡片折成三行後穿出外框 */
+    .ix-team .ix-pane[data-pane="b"]{
+      grid-template-rows:minmax(0,1fr) auto;
+      grid-template-areas:"fig list" "foot foot";
+      row-gap:var(--sp-1);
+      padding-bottom:calc(var(--sp-2) + var(--offset) + 8px);
+    }
+    .ix-team .ix-pane[data-pane="b"] .ix-figure{
+      max-height:min(100%, calc(var(--sp-3) * 5.2)); min-height:0; align-self:center;
+    }
+    .ix-team .ix-foot{
+      grid-area:foot; justify-self:stretch; display:flex; align-items:center;
+      justify-content:space-between; gap:var(--sp-2) var(--sp-3); width:100%; min-width:0;
+    }
+    .ix-team .ix-pane[data-pane="b"] .confirm{flex-wrap:nowrap; width:max-content; max-width:100%}
+    .ix-team .ix-pane.is-active li{animation:ix-rise .4s var(--ease) both; animation-delay:calc(var(--i) * 300ms)}
+    .ix-team .ix-pane.is-active .confirm{animation:ix-pop .45s var(--ease) 1.4s both}
+    .ix-team .ix-pane.is-active .ix-caption{animation:ix-rise .4s var(--ease) both; animation-delay:1.5s}
+
+    /* ---------- 5-4 三大核心價值 ---------- */
+    .s-values .cards{align-content:stretch}
+    .s-values .card{align-items:center; text-align:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3) var(--sp-3)}
+    .s-values .card h3{font-size:var(--fs-h1); line-height:1.2}
+    .s-values .card-fig{width:100%; height:auto; display:block}
+    .s-values .card p{font-size:var(--fs-body); line-height:1.5; color:var(--c-ink); text-wrap:balance}
+    .s-values.is-active .card{animation:ix-rise .45s var(--ease) both}
+    .s-values.is-active .card:nth-child(2){animation-delay:.18s}
+    .s-values.is-active .card:nth-child(3){animation-delay:.36s}
+
+    /* ---------- 情境流程（5-5、5-7）：圖一列、說明一列，箭頭只對齊圖 ---------- */
+    .flow-scene{
+      display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.3fr);
+      grid-template-rows:auto auto; column-gap:var(--sp-2); row-gap:var(--sp-2); align-items:center;
+    }
+    .flow-scene > :nth-child(1){grid-column:1} .flow-scene > :nth-child(2){grid-column:2}
+    .flow-scene > :nth-child(3){grid-column:3} .flow-scene > :nth-child(4){grid-column:4}
+    .flow-scene > :nth-child(5){grid-column:5}
+    .flow-scene .flow-step{
+      display:grid; grid-row:1 / span 2; grid-template-rows:subgrid; row-gap:var(--sp-2);
+      justify-items:center; align-items:center;
+      font-size:var(--fs-body); font-weight:400; line-height:1.45;
+    }
+    .flow-scene .flow-arrow{grid-row:1}
+    .flow-scene .flow-fig{width:100%; height:auto; display:block}
+    .flow-scene .flow-figbox{display:flex; flex-direction:column; align-items:center; gap:var(--sp-1); width:100%}
+    .flow-scene .flow-cap{align-self:start; text-align:center; white-space:nowrap}  /* 箭頭只在第一列，說明可略寬於欄位；手機改回自動換行 */
+    .flow-foot{margin-top:var(--sp-2); text-align:center}
+
+    /* ---------- 元件 2：點哪改哪（ix-steps 熱點版，5-6／15-9 共用） ---------- */
+    .s-preview .slide-body{grid-template-columns:minmax(0,39fr) minmax(0,61fr)}
+    .ix-preview[data-ready]{display:flex; flex-direction:column; gap:var(--sp-2)}
+    .ix-preview .ix-panes{position:relative}
+    .ix-preview[data-ready] .ix-panes{height:auto; aspect-ratio:16 / 8.6; grid-template-rows:minmax(0,1fr); flex:0 0 auto}
+    .ix-preview .ix-pane{display:block; position:relative; padding:0; border:0; background:transparent; box-shadow:none; border-radius:0}
+    /* 預覽視窗外框 */
+    .pv{
+      position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden;
+      background:var(--c-paper-2); border:var(--sw-1) solid var(--c-ink); border-radius:var(--r-card);
+      box-shadow:var(--offset) var(--offset) 0 var(--tone, var(--c-orange-tint));
+      --pv-bg:var(--c-dust); --pv-hero:var(--c-paper-2);
+    }
+    .pv-bar{
+      display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2);
+      padding:var(--sp-1) var(--sp-3); border-bottom:var(--sw-2) solid var(--c-ink);
+      font-size:var(--fs-small); font-weight:700; color:var(--c-ink-2); flex:0 0 auto; line-height:1.3;
+    }
+    .pv-dots{display:inline-flex; gap:.35em}
+    .pv-dots i{width:.5em; height:.5em; border-radius:50%; background:var(--c-ink)}
+    .pv-page{
+      flex:1 1 auto; display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-3);
+      padding:var(--sp-3) var(--sp-3) var(--sp-2) calc(var(--sp-3) * 3); background:var(--pv-bg);
+    }
+    .pv-hero{align-self:stretch; display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-2) var(--sp-3); border-radius:var(--r-1); background:var(--pv-hero)}
+    .pv-title{
+      display:flex; align-items:center; justify-content:center; min-height:calc(var(--fs-h1) * 1.3);
+      font-size:var(--fs-h1); font-weight:700; line-height:1.2; color:var(--c-ink); text-align:center;
+    }
+    .pv-sub{font-size:var(--fs-small); color:var(--c-ink); line-height:1.4; text-align:center}
+    .pv-btn{
+      display:inline-grid; padding:.3em 1.1em; border:var(--sw-2) solid var(--c-ink); border-radius:999px;
+      background:var(--c-paper-2); font-size:var(--fs-small); font-weight:700; color:var(--c-ink); line-height:1.3;
+    }
+    .pv-btn > span{grid-area:1 / 1; text-align:center}
+    .pv-btn .pv-old{opacity:0}
+    /* 修改前：小標題靠左、冷灰背景、按鈕「報名」 */
+    [data-pane="before"] .pv-title,
+    [data-pane="before"] .pv-sub{justify-content:flex-start; text-align:left; font-size:var(--fs-body)}
+    [data-pane="before"] .pv-sub{font-size:var(--fs-small)}
+    [data-pane="before"] .pv-btn .pv-old{opacity:1}
+    [data-pane="before"] .pv-btn .pv-new,
+    [data-pane="fix1"] .pv-btn .pv-new,
+    [data-pane="fix2"] .pv-btn .pv-new{display:none}
+    [data-pane="fix1"] .pv-btn .pv-old,
+    [data-pane="fix2"] .pv-btn .pv-old{opacity:1}
+    /* 修改後的暖色（fix2 起累積） */
+    [data-pane="fix2"] .pv, [data-pane="done"] .pv{--pv-bg:var(--c-orange-tint); --pv-hero:var(--c-butter)}
+    /* 圈選的芥末黃螢光圈 */
+    .pv-ring{
+      position:absolute; border:var(--sw-2) dashed var(--c-orange-ink); border-radius:50%;
+      box-shadow:0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter), inset 0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter);
+      pointer-events:none;
+    }
+    /* 對話泡泡：你的圈選要求 →「隊員修改中…」→「✓ 已更新」 */
+    .pv-ask{
+      position:absolute; right:3.5%; bottom:6%; max-width:50%;
+      display:grid; gap:.1em; padding:var(--sp-1) var(--sp-2);
+      background:var(--c-paper-2); border:var(--sw-2) solid var(--c-ink); border-radius:var(--r-2) var(--r-2) var(--r-1) var(--r-2);
+      font-size:var(--fs-small); font-weight:700; line-height:1.35; color:var(--c-ink);
+    }
+    .pv-ask .ask-text::before{content:"你："; color:var(--c-orange-ink)}
+    .pv-status{display:grid}
+    .pv-status > span{grid-area:1 / 1; display:inline-flex; align-items:center; gap:.25em}
+    .pv-status .ix-busy{font-weight:400; color:var(--c-ink-2); opacity:0}
+    .pv-status .pv-done{color:var(--c-sage-ink)}
+    .pv-status svg{width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round}
+    /* 動畫：圈（0.3 秒）→ 泡泡 → 修改中 0.8 秒 → 套用；減少動態與列印時直接是結果 */
+    .ix-preview .ix-pane.is-active .pv-ring{animation:pv-ring-in .3s var(--ease) both}
+    .ix-preview .ix-pane.is-active .pv-ask{animation:ix-rise .25s var(--ease) .25s both}
+    .ix-preview .ix-pane.is-active .ix-busy{animation:pv-busy 1.15s linear .3s both}
+    .ix-preview .ix-pane.is-active .pv-done{animation:pv-keep-off 1.45s linear}
+    .ix-preview [data-pane="fix1"].is-active .pv-title{animation:pv-title-grow .35s var(--ease) 1.1s both}
+    .ix-preview [data-pane="fix2"].is-active .pv-page,
+    .ix-preview [data-pane="fix2"].is-active .pv-hero{animation:pv-warm .35s var(--ease) 1.1s both}
+    .ix-preview [data-pane="done"].is-active .pv-btn .pv-old{animation:pv-keep-on 1.1s linear}
+    .ix-preview [data-pane="done"].is-active .pv-btn .pv-new{animation:pv-keep-off 1.1s linear}
+    @keyframes pv-ring-in{from{opacity:0; transform:scale(1.18) rotate(-4deg)} to{opacity:1; transform:none}}
+    /* 步驟 ③ 的圈直接畫在按鈕上（不依框比例），字型寬度不同也能完整包住 */
+    .ix-preview [data-pane="done"] .pv-btn{position:relative}
+    .ix-preview [data-pane="done"] .pv-btn::after{
+      content:""; position:absolute; inset:calc(var(--sp-1) * -.8) calc(var(--sp-2) * -.7); pointer-events:none;
+      border:var(--sw-2) dashed var(--c-orange-ink); border-radius:50%;
+      box-shadow:0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter), inset 0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter);
+    }
+    .ix-preview [data-pane="done"].is-active .pv-btn::after{animation:pv-ring-in .3s var(--ease) both}
+    @keyframes pv-busy{0%{opacity:0} 12%{opacity:1} 88%{opacity:1} 100%{opacity:0}}
+    @keyframes pv-title-grow{from{font-size:var(--fs-body); justify-content:flex-start; text-align:left}}
+    @keyframes pv-warm{from{background-color:var(--c-dust)}}
+    .ix-preview [data-pane="fix2"].is-active .pv-hero{animation-name:pv-warm-hero}
+    @keyframes pv-warm-hero{from{background-color:var(--c-paper-2)}}
+    @keyframes pv-keep-on{from, to{opacity:1}}
+    @keyframes pv-keep-off{from, to{opacity:0}}
+    /* 熱點：圓章（≥ 44px），前 3 次輕微呼吸提示，不無限循環 */
+    .ix-hotspots{position:absolute; inset:0; pointer-events:none; z-index:2}
+    .ix-hotspots .ix-step-btn{
+      pointer-events:auto; position:absolute; left:var(--x); top:var(--y);
+      min-width:var(--tap); min-height:var(--tap); padding:0; transform:translate(-50%, -50%);
+    }
+    .ix-hot .ix-step-no{box-shadow:0 0 0 0 var(--c-butter)}
+    .s-preview.is-active .ix-preview[data-state="before"] .ix-hot .ix-step-no{animation:pv-breathe 1.3s ease-in-out .4s 3}
+    @keyframes pv-breathe{0%, 100%{box-shadow:0 0 0 0 var(--c-butter)} 50%{box-shadow:0 0 0 calc(var(--sw-1) * 2.4) var(--c-butter)}}
+    /* 目前這一步：修改套用後也換成 ✓（減少動態時直接顯示 ✓） */
+    .ix-hot[aria-current="step"] .ix-step-no{background:var(--c-sage-tint); color:transparent}
+    .ix-hot[aria-current="step"] .ix-step-no::after{
+      content:""; position:absolute; width:.42em; height:.72em;
+      border-right:var(--sw-1) solid var(--c-ink); border-bottom:var(--sw-1) solid var(--c-ink);
+      transform:translateY(-10%) rotate(42deg);
+    }
+    .s-preview .ix-hot[aria-current="step"] .ix-step-no{animation:pv-current-hold 1.45s linear}
+    .s-preview .ix-hot[aria-current="step"] .ix-step-no::after{animation:pv-keep-off 1.45s linear}
+    @keyframes pv-current-hold{from, to{background:var(--c-ink); color:var(--c-paper)}}
+    /* 下方：提示＋重新示範 */
+    .ix-foot-row{display:flex; align-items:center; justify-content:flex-start; gap:var(--sp-2); flex-wrap:wrap; flex:0 0 auto}
+    .ix-foot-row .tag-demo{display:inline-flex; align-items:center; gap:.1em}
+    .ix-preview .ix-reset{
+      min-height:max(var(--tap), calc(var(--sp-4) * 1.375)); padding:0 var(--sp-3);
+      border:var(--sw-2) solid var(--c-ink); border-radius:999px; background:var(--c-paper-2); color:var(--c-ink);
+      box-shadow:var(--offset) var(--offset) 0 var(--c-line); gap:var(--sp-1);
+    }
+    .ix-preview .ix-reset svg{width:1.1em; height:1.1em}
+    .ix-preview .ix-reset[aria-current="step"]{opacity:.55}
+    .ix-preview .ix-reset:hover{background:var(--c-ink); color:var(--c-paper)}
+    .ix:not([data-ready]) .ix-hotspots, .ix:not([data-ready]) .ix-foot-row{display:none}
+
+    /* ---------- 5-8 下一步 ---------- */
+    .l-split.is-flip.s-next .slide-body{grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+    .s-next .split-text{gap:var(--sp-4)}
+    .stamps{list-style:none; padding:0; margin:0; display:flex; gap:var(--sp-3)}
+    .stamps li{
+      display:grid; place-items:center; width:calc(var(--sp-5) * 2.1); aspect-ratio:1;
+      border:var(--sw-1) solid var(--c-ink); border-radius:52% 48% 50% 50% / 49% 52% 48% 51%;
+      background:var(--tone); font-size:var(--fs-h2); font-weight:700; line-height:1; transform:rotate(var(--rot, 0deg));
+    }
+    .url-bar{
+      display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-1); padding:var(--sp-1) var(--sp-2) var(--sp-2);
+      background:var(--c-paper-2); border:var(--sw-1) solid var(--c-ink); border-radius:var(--r-card);
+      box-shadow:var(--offset) var(--offset) 0 var(--c-orange-tint);
+      color:var(--c-orange-ink); font-size:var(--fs-h2); font-weight:700; line-height:1.25; text-decoration:none;
+      letter-spacing:.01em;
+    }
+    .url-top{display:flex; align-items:center; gap:var(--sp-2); align-self:stretch; padding-bottom:var(--sp-1); border-bottom:var(--sw-3) solid var(--c-line); font-size:var(--fs-small); color:var(--c-ink-2)}
+    .url-top .pv-dots i{width:.45em; height:.45em}
+    .url-bar span.url > span{display:inline-block; white-space:nowrap}
+    .url-bar span.url{font-size:.88em; white-space:nowrap; text-decoration:underline; text-decoration-thickness:var(--sw-3); text-underline-offset:.18em}
+    .end-notes{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--sp-1)}
+    .end-notes li{font-size:var(--fs-small); color:var(--c-ink-2); line-height:1.45}
+
+    /* ---------- 閱讀模式（手機直式／橫式） ---------- */
+    @media screen and (max-width: 640px), screen and (max-height: 400px){
+      .brand-bar{position:static; max-width:none; margin-top:var(--sp-2)}
+      .s-pain .slide-body, .s-preview .slide-body, .l-split.is-flip.s-next .slide-body{grid-template-columns:1fr}
+      .points.has-ico .ico{width:40px}
+      /* 元件 1 */
+      .ix-team .ix-bar{flex-direction:column; align-items:stretch}
+      .ix-team .ix-switch{align-self:stretch; justify-content:stretch}
+      .ix-team .ix-option{flex:1 1 0; padding:0 8px}
+      .ix-team .ix-pane{grid-template-columns:1fr; grid-template-areas:"fig" "list" "card" "concl"; justify-items:stretch}
+      .ix-team .ix-pane[data-pane="b"]{
+        grid-template-areas:"fig" "list" "foot"; grid-template-rows:auto; padding-bottom:var(--sp-2);
+      }
+      .ix-team .ix-pane[data-pane="b"] .ix-figure{max-height:calc(var(--sp-3) * 6)}
+      .ix-team .ix-foot{flex-direction:column; align-items:flex-start; justify-content:flex-start}
+      .ix-team .ix-pane[data-pane="b"] .confirm{flex-wrap:wrap; width:auto; max-width:100%}
+      .ix-team .ix-figure{max-width:340px}
+      .ix-team .confirm{justify-self:start}
+      /* 情境流程改直向 */
+      .flow-scene{display:flex; flex-direction:column; align-items:stretch; gap:var(--sp-2)}
+      .flow-scene .flow-step{display:flex; flex-direction:column; gap:var(--sp-1)}
+      .flow-scene .flow-cap{white-space:normal; align-self:center}
+      .flow-scene .flow-fig{max-width:210px}
+      .flow-scene .flow-arrow{align-self:center}
+      /* 元件 2 */
+      /* 手機：框高依內容；左欄放熱點 ①③、右欄放 ②，底部留一條給對話泡泡，避免蓋住修改結果 */
+      .ix-preview[data-ready] .ix-panes{aspect-ratio:auto; grid-template-rows:auto}
+      .ix-preview .pv{position:relative; inset:auto; height:100%}
+      .ix-hotspots .ix-step-btn{left:var(--xm, var(--x)); top:var(--ym, var(--y))}
+      .pv-page{padding:var(--sp-2) 44px 70px 52px; gap:var(--sp-2)}
+      .pv-ask{max-width:none; left:52px; right:10px; bottom:10px}
+      /* 手機的圈選圈改畫在目標元素上，不依框的比例定位 */
+      .ix-preview .pv-ring{display:none}
+      .pv-page{position:relative}
+      .pv-hero{padding:var(--sp-2)}
+      .pv-title{font-size:calc(var(--fs-h1) * .84); min-height:calc(var(--fs-h1) * 1.1)}
+      .ix-preview [data-pane="fix1"] .pv-title, .ix-preview [data-pane="done"] .pv-btn{position:relative}
+      .ix-preview [data-pane="fix1"] .pv-title::after, .ix-preview [data-pane="fix2"] .pv-page::after, .ix-preview [data-pane="done"] .pv-btn::after{
+        content:""; position:absolute; inset:-4px -8px; border:var(--sw-2) dashed var(--c-orange-ink); border-radius:50%;
+        box-shadow:0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter), inset 0 0 0 calc(var(--sw-1) * 1.2) var(--c-butter); pointer-events:none;
+      }
+      .ix-preview [data-pane="fix2"] .pv-page::after{inset:6% 3px auto auto; width:38px; height:58%}
+      .ix-preview .ix-pane.is-active .pv-title::after, .ix-preview .ix-pane.is-active .pv-page::after, .ix-preview .ix-pane.is-active .pv-btn::after{animation:pv-ring-in .3s var(--ease) both}
+      /* 下一步 */
+      .s-next .split-text{gap:var(--sp-3)}
+      .stamps li{width:68px}
+      .url-bar{padding:var(--sp-1) var(--sp-2) var(--sp-2)}
+      .url-bar span.url{white-space:normal}
+    }
+
+    /* ---------- 列印／PDF（互動元件印成靜態對照） ---------- */
+    @media print{
+      .print-only{display:block !important}
+      .ix .ix-pane[data-print="hide"], .ix[data-ready] .ix-pane[data-print="hide"]{display:none !important}
+      .ix-hotspots, .ix-reset, .ix-busy, .ix-foot-row, .pv-ask, .pv-ring{display:none !important}
+      .ix-preview .pv-btn::after{content:none !important}
+      .brand-bar{bottom:calc(var(--pad-bottom) * .34)}
+      /* 元件 1：兩欄並排、兩種狀態完整列出（只印文字對照，主圖留在螢幕上） */
+      .ix-team{display:flex !important; flex-direction:column; gap:var(--sp-1)}
+      .ix-team .ix-bar{justify-content:flex-start}
+      .ix-team .ix-task .tag-demo{position:absolute; left:var(--pad-x); bottom:calc(var(--pad-bottom) * .3)}
+      .ix-team[data-ready] .ix-panes, .ix-team .ix-panes{height:auto; flex:0 0 auto; align-items:stretch; gap:var(--sp-2)}
+      .ix-team[data-ready] .ix-pane, .ix-team .ix-pane{align-items:stretch; justify-content:flex-start; gap:calc(var(--sp-1) * .6); padding:var(--sp-1) var(--sp-2)}
+      .ix-team .ix-pane[data-pane="b"]{
+        grid-template-columns:minmax(0,33fr) minmax(0,52fr); grid-template-rows:auto auto;
+        grid-template-areas:"fig list" "card concl"; padding:var(--sp-1) var(--sp-2);
+      }
+      .ix-team .ix-foot{display:contents}
+      .ix-team .ix-pane[data-pane="b"] .confirm{width:auto; max-width:none}
+      .ix-team .ix-figure{display:none}
+      .ix-team .ix-list{font-size:var(--fs-small); line-height:1.3; gap:calc(var(--sp-1) * .45)}
+      .ix-team .confirm{align-self:flex-start; flex-wrap:nowrap; gap:var(--sp-2); margin-left:calc(var(--fs-small) * 1.75); padding:calc(var(--sp-1) * .4) var(--sp-2); font-size:var(--fs-meta)}
+      .ix-team .ix-caption{font-size:var(--fs-body); margin-top:auto}
+      /* 元件 2：修改前 → 修改後並排，上方列出三個圈選要求 */
+      .s-preview .slide-body{grid-template-columns:minmax(0,35fr) minmax(0,65fr); align-items:start}
+      .s-preview .points.has-ico li{gap:var(--sp-1)}
+      .s-preview .points.has-ico .ico{width:calc(var(--sp-3) * 1.7)}
+      .ix-preview{display:flex !important; flex-direction:column; gap:var(--sp-2)}
+      .ix-preview[data-ready] .ix-panes, .ix-preview .ix-panes{
+        position:relative; height:auto; aspect-ratio:auto; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:row;
+        column-gap:var(--sp-5); align-items:start;
+      }
+      .ix-preview .ix-pane, .ix-preview[data-ready] .ix-pane{display:flex !important; flex-direction:column; align-items:stretch; padding:0; gap:var(--sp-1)}
+      .ix-preview .ix-pane::after{content:none !important}
+      .ix-preview .ix-pane::before{line-height:1.35}
+      .ix-preview .pv{position:relative; inset:auto}
+      .ix-preview .pv-bar{display:none}
+      .ix-preview .pv-page{padding:var(--sp-1); gap:var(--sp-1); align-items:center}
+      .ix-preview .pv-hero{padding:var(--sp-1)}
+      .ix-preview .pv-title{font-size:var(--fs-h2); min-height:calc(var(--fs-h2) * 1.3)}
+      .ix-preview [data-pane="before"] .pv-title{font-size:var(--fs-small)}
+      .ix-print-asks{display:flex !important; flex-wrap:wrap; justify-content:center; gap:0 var(--sp-1)}
+      .ix-print-asks p{font-size:var(--fs-small); font-weight:700; line-height:1.45; display:flex; align-items:center}
+      .ix-print-arrow{display:block !important; position:absolute; left:50%; top:55%; transform:translate(-50%, -50%); width:calc(var(--sp-5) * .85); height:auto}
+      .pv-foot{position:absolute; left:var(--pad-x); right:var(--pad-x); bottom:calc(var(--pad-bottom) * .3)}
+    }
+  </style>
+</head>
+<body>
+  <svg class="sk-sprite" aria-hidden="true" focusable="false">
+    <!-- 人物：你／上班族 -->
+    <symbol id="sym-person" viewBox="0 0 120 160">
+      <path class="blob" d="M64 26c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="blob" d="M27 156c-4-34 8-60 37-61 30-1 42 27 39 61z"/>
+      <path class="sk" d="M59 21c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="sk" d="M20 152c-3-33 10-60 40-61 31-1 43 27 40 61"/>
+      <circle class="ink" cx="50" cy="46" r="3"/><circle class="ink" cx="68" cy="46" r="3"/>
+      <path class="sk sk-2" d="M52 57q7 5 14 0"/>
+    </symbol>
+    <!-- AI 小幫手（不模仿任何品牌吉祥物） -->
+    <symbol id="sym-helper" viewBox="0 0 120 160">
+      <path class="blob" d="M32 41c18-5 48-5 66 1 5 15 5 33 0 47-18 5-48 5-66 0-5-15-5-33 0-48z"/>
+      <path class="blob" d="M41 158c0-22 9-40 25-40s25 18 25 40z"/>
+      <path class="sk" d="M27 36c18-5 48-5 66 1 5 15 5 33 0 47-18 5-48 5-66 0-5-15-5-33 0-48z"/>
+      <path class="sk sk-2" d="M60 34V19"/><circle class="accent sk sk-2" cx="60" cy="13" r="5.5"/>
+      <path class="sk" d="M48 55v8M72 55v8"/><path class="sk sk-2" d="M51 72q9 6 18 0"/>
+      <path class="sk" d="M36 154c0-24 10-42 24-42s24 18 24 42"/>
+    </symbol>
+    <!-- 資料夾 -->
+    <symbol id="sym-folder" viewBox="0 0 140 110">
+      <path class="blob" d="M18 30c0-3 2-5 5-5h33l10 11h52c3 0 5 2 5 5v54c0 3-2 5-5 5H23c-3 0-5-2-5-5z"/>
+      <path class="sk" d="M12 24c0-3 2-5 5-5h33c2 0 3 1 4 2l9 9h55c3 0 5 2 5 5v55c0 3-2 5-5 5H17c-3 0-5-2-5-5z"/>
+      <path class="sk sk-2" d="M13 45c32-3 73-3 109 0"/>
+    </symbol>
+    <!-- 文件 -->
+    <symbol id="sym-doc" viewBox="0 0 100 120">
+      <path class="blob" d="M24 16h43l20 20v73c0 3-2 5-5 5H24c-3 0-5-2-5-5V21c0-3 2-5 5-5z"/>
+      <path class="sk" d="M19 10h43l20 20v74c0 3-2 5-5 5H19c-3 0-5-2-5-5V15c0-3 2-5 5-5z"/>
+      <path class="sk sk-2" d="M62 11v14c0 3 2 5 5 5h14"/>
+      <path class="sk sk-3" d="M29 54h40M29 68h40M29 82h25"/>
+    </symbol>
+    <!-- 預覽畫面（網頁／簡報） -->
+    <symbol id="sym-window" viewBox="0 0 200 140">
+      <path class="blob" d="M21 14c0-3 2-5 5-5h162c3 0 5 2 5 5v116c0 3-2 5-5 5H26c-3 0-5-2-5-5z"/>
+      <path class="sk" d="M14 9c0-3 2-5 5-5h162c3 0 5 2 5 5v116c0 3-2 5-5 5H19c-3 0-5-2-5-5z"/>
+      <path class="sk sk-2" d="M15 30c56-2 114-2 170 0"/>
+      <circle class="ink" cx="28" cy="17" r="3.2"/><circle class="ink" cx="40" cy="17" r="3.2"/><circle class="ink" cx="52" cy="17" r="3.2"/>
+      <path class="paper sk sk-2" d="M32 48c20-1 40-1 60 0v38c-20 1-40 1-60 0z"/>
+      <path class="sk sk-3" d="M108 52h56M108 66h44M108 80h52M32 104h132M32 116h86"/>
+    </symbol>
+    <!-- 滑鼠游標（點選微調） -->
+    <symbol id="sym-pointer" viewBox="0 0 60 70">
+      <path class="paper sk" d="M12 8c12 7 25 14 37 22l-16 5-8 17C21 37 16 22 12 8z"/>
+    </symbol>
+    <!-- 點擊／靈光放射線 -->
+    <symbol id="sym-spark" viewBox="0 0 40 40">
+      <path class="accent-line sk sk-2" d="M8 16l7 4M17 5l3 8M30 6l-4 8"/>
+    </symbol>
+    <!-- 鬧鐘（定時排程） -->
+    <symbol id="sym-clock" viewBox="0 0 120 130">
+      <path class="blob" d="M66 28c23 0 41 18 41 40s-18 41-41 41-40-18-40-41 17-40 40-40z"/>
+      <path class="sk sk-2" d="M22 33c-3-11 6-20 17-18M98 33c3-11-6-20-17-18"/>
+      <path class="sk sk-2" d="M35 98l-9 13M85 98l9 13"/>
+      <path class="sk" d="M60 22c23 0 41 18 41 40s-18 41-41 41-40-18-40-41 17-40 40-40z"/>
+      <path class="sk" d="M60 38v25l16 10"/>
+    </symbol>
+    <!-- 手機（遠端查看進度） -->
+    <symbol id="sym-phone" viewBox="0 0 80 140">
+      <path class="blob" d="M20 20c0-5 4-8 8-8h36c5 0 8 3 8 8v110c0 4-3 8-8 8H28c-4 0-8-4-8-8z"/>
+      <path class="sk" d="M14 14c0-5 4-8 8-8h36c5 0 8 3 8 8v112c0 4-3 8-8 8H22c-4 0-8-4-8-8z"/>
+      <path class="sk sk-2" d="M33 17h14M32 122h16"/>
+      <path class="sk sk-3" d="M25 44h30M25 58h22"/><path class="accent-line sk sk-2" d="M26 86l7 7 14-15"/>
+    </symbol>
+    <!-- 打勾章（由你確認） -->
+    <symbol id="sym-check" viewBox="0 0 120 120">
+      <path class="blob" d="M66 20c25 0 44 19 44 45s-19 45-44 45-45-20-45-45 20-45 45-45z"/>
+      <path class="sk" d="M60 14c25 0 44 19 44 45s-19 45-44 45-45-20-45-45 20-45 45-45z"/>
+      <path class="sk" d="M38 60l15 15 30-32"/>
+    </symbol>
+    <!-- 對話框 -->
+    <symbol id="sym-bubble" viewBox="0 0 160 110">
+      <path class="blob" d="M28 18q58-4 116 0 12 1 12 12q2 22 0 44 0 11-12 12q-37 3-74 0l-24 18 5-18q-11 0-23-1-12-1-12-11q-2-22 0-44 0-11 12-12z"/>
+      <path class="paper sk" d="M22 12q58-4 116 0 12 1 12 12q2 22 0 44 0 11-12 12q-37 3-74 0l-26 20 6-20q-11 0-22-1-12-1-12-11q-2-22 0-44 0-11 12-12z"/>
+    </symbol>
+    <!-- 工具箱（情境工具包） -->
+    <symbol id="sym-toolbox" viewBox="0 0 140 110">
+      <path class="blob" d="M18 46h116v52c0 4-3 7-7 7H25c-4 0-7-3-7-7z"/>
+      <path class="sk" d="M12 40h116v54c0 4-3 7-7 7H19c-4 0-7-3-7-7z"/>
+      <path class="sk sk-2" d="M12 40l9-15h98l9 15M52 25V15c0-3 2-5 5-5h26c3 0 5 2 5 5v10"/>
+      <path class="paper sk sk-2" d="M60 58h20v14H60z"/>
+    </symbol>
+    <!-- 流程箭頭（開放式箭頭，不用實心三角形） -->
+    <symbol id="sym-arrow" viewBox="0 0 120 48">
+      <path class="sk" d="M8 30q50-22 100-4"/><path class="sk" d="M90 12l17 14-19 10"/>
+    </symbol>
+
+    <!-- ==== 5min 新增符號（只新增、不改既有；結構一律 blob → 線稿 → 細節；15 分鐘版可直接沿用） ==== -->
+
+    <!-- 你：掛識別證、拿馬克杯（腳本 §0.3；design-system §7.3 sym-person-mug 變體） -->
+    <symbol id="sym-you" viewBox="0 0 120 160">
+      <path class="blob" d="M64 26c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="blob" d="M27 156c-4-34 8-60 37-61 30-1 42 27 39 61z"/>
+      <path class="sk" d="M59 21c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="sk" d="M20 152c-3-33 10-60 40-61 31-1 43 27 40 61"/>
+      <circle class="ink" cx="50" cy="46" r="3"/><circle class="ink" cx="68" cy="46" r="3"/>
+      <path class="sk sk-2" d="M52 57q7 5 14 0"/>
+      <path class="sk sk-3" d="M47 94l12 24 12-24"/>
+      <path class="paper sk sk-2" d="M51 117h16c1 0 2 1 2 2v16c0 1-1 2-2 2H51c-1 0-2-1-2-2v-16c0-1 1-2 2-2z"/>
+      <path class="accent" d="M53 122h12v4H53z"/>
+      <path class="paper sk sk-2" d="M80 116h19v18c0 4-3 6-6 6h-7c-4 0-6-2-6-6z"/>
+      <path class="sk sk-2" d="M99 121c7-1 8 10 0 10"/>
+      <path class="sk sk-3" d="M85 109q-3-4 0-8M93 109q-3-4 0-8"/>
+    </symbol>
+
+    <!-- 你：皺眉冒汗（痛點、以前的做法） -->
+    <symbol id="sym-you-worried" viewBox="0 0 120 160">
+      <path class="blob" d="M64 26c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="blob" d="M27 156c-4-34 8-60 37-61 30-1 42 27 39 61z"/>
+      <path class="sk" d="M59 21c15 0 27 11 27 26s-12 27-27 27-26-12-26-27 11-26 26-26z"/>
+      <path class="sk" d="M20 152c-3-33 10-60 40-61 31-1 43 27 40 61"/>
+      <path class="sk sk-2" d="M42 40l9-4M76 40l-9-4"/>
+      <circle class="ink" cx="50" cy="47" r="3"/><circle class="ink" cx="68" cy="47" r="3"/>
+      <path class="sk sk-2" d="M51 62q8-6 16 0"/>
+      <path class="drop" d="M95 20c-2 6-6 9-5 13 1 3 6 4 8 0 2-4 0-8-3-13z"/>
+      <path class="sk sk-2" d="M95 20c-2 6-6 9-5 13 1 3 6 4 8 0 2-4 0-8-3-13z"/>
+      <path class="sk sk-3" d="M47 94l12 24 12-24"/>
+      <path class="paper sk sk-2" d="M51 117h16c1 0 2 1 2 2v16c0 1-1 2-2 2H51c-1 0-2-1-2-2v-16c0-1 1-2 2-2z"/>
+    </symbol>
+
+    <!-- 你：坐著翹腳喝咖啡（放鬆） -->
+    <symbol id="sym-you-relax" viewBox="0 0 160 170">
+      <path class="blob" style="fill:var(--c-dust)" d="M14 56c0-6 4-10 10-10h14c6 0 10 4 10 10v74H14z"/>
+      <path class="sk" d="M8 50c0-6 4-10 10-10h14c6 0 10 4 10 10v76"/>
+      <path class="sk" d="M8 50v76"/>
+      <path class="blob" style="fill:var(--c-dust)" d="M6 120h88v12H6z"/>
+      <path class="sk" d="M4 118q46-4 90 0v12q-44 3-90 0z"/>
+      <path class="sk sk-2" d="M12 130l-3 34M86 130l3 34"/>
+      <path class="blob" d="M34 124c-3-28 8-50 34-51 26-1 38 22 35 51z"/>
+      <path class="sk" d="M30 120c-3-30 8-52 34-53 26-1 38 22 35 53"/>
+      <path class="blob" d="M70 20c13 0 24 11 24 24s-11 24-24 24-24-11-24-24 11-24 24-24z"/>
+      <path class="paper sk" d="M66 16c13 0 24 11 24 24s-11 24-24 24-24-11-24-24 11-24 24-24z"/>
+      <path class="sk sk-2" d="M54 41q4-4 8 0M70 41q4-4 8 0"/>
+      <path class="sk sk-2" d="M57 51q9 7 18 0"/>
+      <path class="sk sk-3" d="M53 70l11 18 11-18"/>
+      <path class="paper sk sk-2" d="M58 87h12c1 0 2 1 2 2v12c0 1-1 2-2 2H58c-1 0-2-1-2-2V89c0-1 1-2 2-2z"/>
+      <path class="paper sk" d="M44 110h56c7 0 11 4 11 10v36H97v-30H44z"/>
+      <path class="sk sk-2" d="M95 160h20c3 0 5 2 4 5H95z"/>
+      <path class="paper sk" d="M48 104l58-12c6-1 11 2 13 7l15 24c2 4 1 8-4 9l-5 1c-3 1-6-1-7-3l-11-18-57 10z"/>
+      <path class="sk sk-2" d="M126 130l11-4c4-1 7 1 6 5l-2 3-13 3z"/>
+      <path class="paper sk sk-2" d="M84 98c2-10 8-18 15-22l7 6c-6 5-10 11-11 19z"/>
+      <path class="paper sk sk-2" d="M98 58h19v15c0 4-3 6-6 6h-7c-4 0-6-2-6-6z"/>
+      <path class="sk sk-2" d="M117 62c7-1 7 9 0 9"/>
+      <path class="sk sk-3" d="M104 50q-3-4 0-8M112 50q-3-4 0-8"/>
+    </symbol>
+
+    <!-- 組長：小幫手身形＋領巾＋夾板（design-system §7.3；場景中放大約 1.15 倍） -->
+    <symbol id="sym-lead" viewBox="0 0 120 160">
+      <path class="blob" d="M32 41c18-5 48-5 66 1 5 15 5 33 0 47-18 5-48 5-66 0-5-15-5-33 0-48z"/>
+      <path class="blob" d="M41 158c0-22 9-40 25-40s25 18 25 40z"/>
+      <path class="sk" d="M27 36c18-5 48-5 66 1 5 15 5 33 0 47-18 5-48 5-66 0-5-15-5-33 0-48z"/>
+      <path class="sk sk-2" d="M60 34V19"/><circle class="accent sk sk-2" cx="60" cy="13" r="5.5"/>
+      <path class="sk" d="M48 55v8M72 55v8"/><path class="sk sk-2" d="M51 72q9 6 18 0"/>
+      <path class="sk" d="M36 154c0-24 10-42 24-42s24 18 24 42"/>
+      <path class="accent sk sk-2" d="M40 95c13 7 27 7 40 0l3 11c-15 8-31 8-46 0z"/>
+      <path class="accent sk sk-2" d="M66 106l4 15 9-4-6-12z"/>
+      <path class="paper sk sk-2" d="M84 112h25c2 0 3 1 3 3v35c0 2-1 3-3 3H84c-2 0-3-1-3-3v-35c0-2 1-3 3-3z"/>
+      <path class="ink" d="M90 108h13c1 0 2 1 2 2v5H88v-5c0-1 1-2 2-2z"/>
+      <path class="sk sk-3" d="M88 126h17M88 135h17M88 144h10"/>
+    </symbol>
+
+    <!-- 有紙面的預覽視窗（可疊放、不透出後方線條） -->
+    <symbol id="sym-window-solid" viewBox="0 0 200 140">
+      <path class="blob" d="M21 14c0-3 2-5 5-5h162c3 0 5 2 5 5v116c0 3-2 5-5 5H26c-3 0-5-2-5-5z"/>
+      <path class="paper sk" d="M14 9c0-3 2-5 5-5h162c3 0 5 2 5 5v116c0 3-2 5-5 5H19c-3 0-5-2-5-5z"/>
+      <path class="sk sk-2" d="M15 30c56-2 114-2 170 0"/>
+      <circle class="ink" cx="28" cy="17" r="3.2"/><circle class="ink" cx="40" cy="17" r="3.2"/><circle class="ink" cx="52" cy="17" r="3.2"/>
+      <path class="paper sk sk-2" d="M32 48c20-1 40-1 60 0v38c-20 1-40 1-60 0z"/>
+      <path class="sk sk-3" d="M108 52h56M108 66h44M108 80h52M32 104h132M32 116h86"/>
+    </symbol>
+
+    <!-- 有紙面的文件（可疊放） -->
+    <symbol id="sym-doc-solid" viewBox="0 0 100 120">
+      <path class="blob" d="M24 16h43l20 20v73c0 3-2 5-5 5H24c-3 0-5-2-5-5V21c0-3 2-5 5-5z"/>
+      <path class="paper sk" d="M19 10h43l20 20v74c0 3-2 5-5 5H19c-3 0-5-2-5-5V15c0-3 2-5 5-5z"/>
+      <path class="sk sk-2" d="M62 11v14c0 3 2 5 5 5h14"/>
+      <path class="sk sk-3" d="M29 54h40M29 68h40M29 82h25"/>
+    </symbol>
+
+    <!-- 便利貼（會議筆記） -->
+    <symbol id="sym-note" viewBox="0 0 80 80">
+      <path class="blob" d="M8 6h56v44L48 66H8z"/>
+      <path class="sk sk-2" d="M8 6h56v44L48 66H8z"/>
+      <path class="sk sk-2" d="M64 50H50c-1 0-2 1-2 2v14"/>
+      <path class="sk sk-3" d="M18 22h36M18 34h36M18 46h20"/>
+    </symbol>
+
+    <!-- 同事（小人頭） -->
+    <symbol id="sym-head" viewBox="0 0 60 70">
+      <path class="blob" d="M34 9c9 0 15 7 15 15s-6 15-15 15-15-7-15-15 6-15 15-15z"/>
+      <path class="paper sk sk-2" d="M30 5c9 0 15 7 15 15s-6 15-15 15-15-7-15-15 6-15 15-15z"/>
+      <path class="sk sk-2" d="M8 66c0-16 9-26 22-26s22 10 22 26"/>
+    </symbol>
+
+    <!-- 剪刀＋膠水（複製貼上） -->
+    <symbol id="sym-cutpaste" viewBox="0 0 120 120">
+      <path class="blob" d="M90 62h20v42c0 3-2 5-5 5H95c-3 0-5-2-5-5z"/>
+      <path class="paper sk sk-2" d="M86 56h20v44c0 3-2 5-5 5H91c-3 0-5-2-5-5z"/>
+      <path class="accent sk sk-2" d="M88 42h16v14H88z"/>
+      <path class="paper sk sk-2" d="M44 62L68 14c2-3 6-2 5 1L52 66z"/>
+      <path class="paper sk sk-2" d="M42 58l38-30c3-2 6 1 4 4L50 66z"/>
+      <path class="sk sk-2" d="M44 66L32 82M51 68l2 18"/>
+      <path class="sk" d="M26 80c7 0 12 5 12 11s-5 12-12 12-12-5-12-12 5-11 12-11z"/>
+      <path class="sk" d="M54 86c7 0 12 5 12 11s-5 11-12 11-12-5-12-11 5-11 12-11z"/>
+      <circle class="ink" cx="47" cy="63" r="3"/>
+    </symbol>
+
+    <!-- 繞圈的循環箭頭（每次從頭講） -->
+    <symbol id="sym-loop" viewBox="0 0 120 120">
+      <path class="blob" d="M64 30c21 0 38 17 38 38s-17 38-38 38-38-17-38-38 17-38 38-38z"/>
+      <path class="sk" d="M98 64c0 21-17 38-38 38S22 85 22 64s17-38 38-38c12 0 22 5 29 13"/>
+      <path class="sk" d="M93 18l-3 23-22-5"/>
+      <path class="paper sk sk-2" d="M44 52h32c3 0 5 2 5 5v12c0 3-2 5-5 5H59l-9 7 1-7h-7c-3 0-5-2-5-5V57c0-3 2-5 5-5z"/>
+    </symbol>
+
+    <!-- 信封打問號（不敢直接寄） -->
+    <symbol id="sym-mail-q" viewBox="0 0 140 110">
+      <path class="blob" d="M20 36h104v58c0 3-2 5-5 5H25c-3 0-5-2-5-5z"/>
+      <path class="paper sk" d="M14 30h104v58c0 3-2 5-5 5H19c-3 0-5-2-5-5z"/>
+      <path class="sk sk-2" d="M15 32l51 34 51-34"/>
+      <path class="paper sk sk-2" d="M112 6c11 0 19 8 19 18s-8 19-19 19-19-9-19-19 8-18 19-18z"/>
+      <path class="accent-line sk sk-2" d="M105 18c1-5 5-7 9-6 4 1 6 4 5 8-1 3-6 4-6 9"/>
+      <circle class="accent" cx="113" cy="35" r="2.8"/>
+    </symbol>
+
+    <!-- 放大鏡（讀檔） -->
+    <symbol id="sym-magnifier" viewBox="0 0 80 80">
+      <path class="blob" d="M36 10c13 0 23 10 23 23s-10 23-23 23-23-10-23-23 10-23 23-23z"/>
+      <path class="sk" d="M48 45l21 21"/>
+      <path class="paper sk" d="M32 6c13 0 23 10 23 23S45 52 32 52 9 42 9 29 19 6 32 6z"/>
+      <path class="sk sk-3" d="M21 24q4-8 12-9"/>
+    </symbol>
+
+    <!-- 鉛筆（寫摘要） -->
+    <symbol id="sym-pen" viewBox="0 0 40 80">
+      <path class="paper sk sk-2" d="M13 6h14v50l-7 16-7-16z"/>
+      <path class="accent sk sk-2" d="M13 6h14v9H13z"/>
+      <path class="sk sk-3" d="M13 56h14"/>
+    </symbol>
+
+    <!-- 螢光筆（圈起來） -->
+    <symbol id="sym-marker" viewBox="0 0 120 120">
+      <path class="hlbar" d="M10 98c24-6 54-7 86-2l-2 13c-30-5-58-4-82 2z"/>
+      <path class="paper sk" d="M38 86L84 32c3-4 8-4 11-1l8 7c3 3 3 8 0 11L57 100z"/>
+      <path class="hlbar sk sk-2" d="M38 86l19 14-15 6-10-7z"/>
+      <path class="sk sk-2" d="M74 44l20 16"/>
+    </symbol>
+
+    <!-- 刷新箭頭（畫面馬上更新） -->
+    <symbol id="sym-refresh" viewBox="0 0 120 120">
+      <path class="blob" d="M64 20c25 0 44 19 44 44s-19 44-44 44-44-19-44-44 19-44 44-44z"/>
+      <path class="sk" d="M92 46C84 28 62 20 44 28c-8 4-14 10-17 17"/>
+      <path class="sk" d="M95 26l-2 21-20-3"/>
+      <path class="sk" d="M28 74c8 18 30 26 48 18 8-4 14-10 17-17"/>
+      <path class="sk" d="M25 94l2-21 20 3"/>
+    </symbol>
+
+    <!-- 鬧鐘指 9:00（定時自動跑；原 sym-clock 指針固定，另做此變體） -->
+    <symbol id="sym-clock9" viewBox="0 0 120 130">
+      <path class="blob" d="M66 28c23 0 41 18 41 40s-18 41-41 41-40-18-40-41 17-40 40-40z"/>
+      <path class="sk sk-2" d="M22 33c-3-11 6-20 17-18M98 33c3-11-6-20-17-18"/>
+      <path class="sk sk-2" d="M35 98l-9 13M85 98l9 13"/>
+      <path class="paper sk" d="M60 22c23 0 41 18 41 40s-18 41-41 41-40-18-40-41 17-40 40-40z"/>
+      <path class="sk" d="M60 62H38M60 62V32"/>
+      <circle class="ink" cx="60" cy="62" r="4"/>
+    </symbol>
+
+    <!-- 小月曆：週一～週五塗上螢光 -->
+    <symbol id="sym-calendar" viewBox="0 0 140 110">
+      <path class="blob" d="M18 20h112v80c0 3-2 5-5 5H23c-3 0-5-2-5-5z"/>
+      <path class="paper sk" d="M12 14h112v80c0 3-2 5-5 5H17c-3 0-5-2-5-5z"/>
+      <path class="hlbar" d="M19 40h74c2 0 3 1 3 3v46c0 2-1 3-3 3H19c-2 0-3-1-3-3V43c0-2 1-3 3-3z"/>
+      <path class="sk sk-2" d="M13 34c36-2 74-2 110 0"/>
+      <path class="sk sk-2" d="M40 6v16M96 6v16"/>
+      <g class="ink">
+        <circle cx="26" cy="52" r="3"/><circle cx="41" cy="52" r="3"/><circle cx="56" cy="52" r="3"/><circle cx="71" cy="52" r="3"/><circle cx="86" cy="52" r="3"/><circle cx="101" cy="52" r="3"/><circle cx="116" cy="52" r="3"/>
+        <circle cx="26" cy="67" r="3"/><circle cx="41" cy="67" r="3"/><circle cx="56" cy="67" r="3"/><circle cx="71" cy="67" r="3"/><circle cx="86" cy="67" r="3"/><circle cx="101" cy="67" r="3"/><circle cx="116" cy="67" r="3"/>
+        <circle cx="26" cy="82" r="3"/><circle cx="41" cy="82" r="3"/><circle cx="56" cy="82" r="3"/><circle cx="71" cy="82" r="3"/><circle cx="86" cy="82" r="3"/><circle cx="101" cy="82" r="3"/><circle cx="116" cy="82" r="3"/>
+      </g>
+    </symbol>
+
+    <!-- 帳本（翻帳） -->
+    <symbol id="sym-ledger" viewBox="0 0 140 100">
+      <path class="blob" d="M18 26c18-8 36-8 54 2 18-10 36-10 54-2v62c-18-8-36-8-54 2-18-10-36-10-54-2z"/>
+      <path class="paper sk" d="M12 20c18-8 36-8 54 2 18-10 36-10 54-2v62c-18-8-36-8-54 2-18-10-36-10-54-2z"/>
+      <path class="sk sk-2" d="M66 22v62"/>
+      <path class="sk sk-3" d="M22 38c10-3 22-3 34 0M22 50c10-3 22-3 34 0M22 62c10-3 22-3 34 0M76 38c10-3 22-3 34 0M76 50c10-3 22-3 34 0M76 62h20"/>
+    </symbol>
+
+    <!-- 信封 -->
+    <symbol id="sym-envelope" viewBox="0 0 120 84">
+      <path class="blob" d="M16 18h96v56c0 3-2 5-5 5H21c-3 0-5-2-5-5z"/>
+      <path class="paper sk" d="M10 12h96v56c0 3-2 5-5 5H15c-3 0-5-2-5-5z"/>
+      <path class="sk sk-2" d="M11 14l47 32 47-32"/>
+    </symbol>
+
+    <!-- 待送出匣：木質公文籃，籃裡有信（吊牌在場景裡另畫，才能放大字） -->
+    <symbol id="sym-outbox" viewBox="0 0 160 110">
+      <path class="blob" d="M22 54h126l-11 44c-1 4-4 6-8 6H41c-4 0-7-2-8-6z"/>
+      <path class="paper sk sk-2" d="M44 50V20h72v30"/>
+      <path class="sk sk-3" d="M45 22l35 18 35-18"/>
+      <path class="paper sk" d="M16 48h126l-11 44c-1 4-4 6-8 6H35c-4 0-7-2-8-6z"/>
+      <path class="sk sk-3" d="M28 62h102M32 76h94"/>
+    </symbol>
+
+    <!-- 小房子：你的電腦（屋內物件在場景裡另放） -->
+    <symbol id="sym-house" viewBox="0 0 140 130">
+      <path class="sk sk-2" d="M98 40V16h13v35"/>
+      <path class="blob" d="M22 60h106v58c0 3-2 5-5 5H27c-3 0-5-2-5-5z"/>
+      <path class="paper sk" d="M16 54h106v58c0 3-2 5-5 5H21c-3 0-5-2-5-5z"/>
+      <path class="blob" d="M5 58C26 42 46 26 69 8c22 17 42 33 65 50z"/>
+      <path class="sk" d="M5 58C26 42 46 26 69 8c22 17 42 33 65 50z"/>
+    </symbol>
+
+    <!-- 小電腦螢幕 -->
+    <symbol id="sym-monitor" viewBox="0 0 80 70">
+      <path class="blob" d="M14 10h58c2 0 4 2 4 4v36c0 2-2 4-4 4H14c-2 0-4-2-4-4V14c0-2 2-4 4-4z"/>
+      <path class="paper sk sk-2" d="M8 6h58c2 0 4 2 4 4v36c0 2-2 4-4 4H8c-2 0-4-2-4-4V10c0-2 2-4 4-4z"/>
+      <path class="sk sk-2" d="M37 50v8M26 62h22"/>
+      <path class="sk sk-3" d="M14 18h30M14 28h44M14 38h22"/>
+    </symbol>
+
+    <!-- 鎖頭（只有你連得上） -->
+    <symbol id="sym-lock" viewBox="0 0 60 70">
+      <path class="blob" d="M14 34h38c3 0 5 2 5 5v22c0 3-2 5-5 5H14c-3 0-5-2-5-5V39c0-3 2-5 5-5z"/>
+      <path class="sk sk-2" d="M17 30v-9c0-7 5-13 12-13s12 6 12 13v9"/>
+      <path class="paper sk" d="M10 30h38c3 0 5 2 5 5v22c0 3-2 5-5 5H10c-3 0-5-2-5-5V35c0-3 2-5 5-5z"/>
+      <path class="sk sk-2" d="M29 44v8"/><circle class="ink" cx="29" cy="43" r="3.4"/>
+    </symbol>
+
+    <!-- 手拿印章（你來蓋章放行；手固定暖橘＝你） -->
+    <symbol id="sym-stamp" viewBox="0 0 90 110">
+      <path class="blob" d="M45 22h14c3 0 5 2 5 5v47H40V27c0-3 2-5 5-5z"/>
+      <path class="paper sk" d="M41 18h14c3 0 5 2 5 5v49H36V23c0-3 2-5 5-5z"/>
+      <path class="paper sk" d="M27 72h42c3 0 5 2 5 5v8H22v-8c0-3 2-5 5-5z"/>
+      <path class="accent sk sk-2" d="M24 85h48v8H24z"/>
+      <path style="fill:var(--c-orange-tint)" d="M62 24l14-22h14v18l-16 20z"/>
+      <path class="sk sk-2" d="M62 24l14-22M74 40l16-20"/>
+      <path style="fill:var(--c-orange-tint)" d="M33 32c0-5 3-8 8-8h17c6 0 10 4 10 9v12c0 7-4 11-11 11H40c-4 0-7-3-7-7z"/>
+      <path class="sk sk-2" d="M33 32c0-5 3-8 8-8h17c6 0 10 4 10 9v12c0 7-4 11-11 11H40c-4 0-7-3-7-7z"/>
+      <path class="sk sk-3" d="M34 35h22M34 43h22M34 51h20"/>
+    </symbol>
+
+    <!-- 迷你確認卡（桌上的小卡；大字版用 HTML .confirm） -->
+    <symbol id="sym-cardmini" viewBox="0 0 100 70">
+      <path class="blob" d="M14 12h76c3 0 5 2 5 5v42c0 3-2 5-5 5H14c-3 0-5-2-5-5V17c0-3 2-5 5-5z"/>
+      <path class="paper sk sk-2" d="M8 6h76c3 0 5 2 5 5v42c0 3-2 5-5 5H8c-3 0-5-2-5-5V11c0-3 2-5 5-5z"/>
+      <path class="sk sk-2" d="M15 20h42"/>
+      <path class="accent sk sk-2" d="M19 34h22c4 0 7 3 7 7s-3 7-7 7H19c-4 0-7-3-7-7s3-7 7-7z"/>
+      <path class="paper sk sk-2" d="M60 34h14c4 0 7 3 7 7s-3 7-7 7H60c-4 0-7-3-7-7s3-7 7-7z"/>
+    </symbol>
+  </svg>
+
+  <div class="deck" data-deck-title="Harness Relay 5 分鐘簡易版" data-target-seconds="300">
+    <div class="deck-viewport">
+      <div class="deck-stage">
+        <!-- ==== SLIDES START ==== -->
+
+        <!-- ============================================================
+             5-1｜開場：指揮你的 AI 團隊（20 秒｜講完應在 0:20）
+             事實依據：官網 Hero 標題「指揮你的 AI 團隊」（fact-sheet §一.1 核心定位）
+             ============================================================ -->
+        <section class="slide l-cover s-cover is-active" data-title="開場：指揮你的 AI 團隊" data-seconds="20">
+          <div class="cover-text">
+            <p class="kicker">5 分鐘認識</p>
+            <h1 class="display">指揮你的<br><span class="hl">AI 團隊</span></h1>
+            <p class="lead">從「問一個 AI」到「帶一組 AI 小組」</p>
+          </div>
+          <div class="cover-visual">
+            <!-- 圖解：左上孤單的聊天泡泡 → 虛線箭頭 → 你站在圓桌前分派工作，組長＋隊員甲、乙，桌上有資料夾與確認卡 -->
+            <svg class="illus" style="--illus-w:38" viewBox="0 0 380 340" role="img" aria-label="左上角一個孤單的聊天泡泡，虛線箭頭指向圓桌；你站在桌前比手勢分派工作，組長和兩位隊員圍著圓桌，桌上放著資料夾和確認卡">
+              <g class="is-before t-dust">
+                <use href="#sym-bubble" x="2" y="10" width="104" height="72"/>
+                <path class="sk sk-3" d="M28 32h50M28 44h34"/>
+              </g>
+              <path class="sk sk-2" d="M116 40l10 1M136 42l10 2M156 46l10 3M176 51l9 4"/>
+              <path class="sk sk-2" d="M186 48l15 9-17 5"/>
+              <text class="sk-label" x="264" y="64" text-anchor="middle">AI 小組</text>
+              <path class="blob" style="fill:var(--c-butter)" d="M154 252c0-24 48-42 108-42s108 18 108 42-48 42-108 42-108-18-108-42z"/>
+              <use href="#sym-helper" x="158" y="118" width="84" height="112" class="t-sage"/>
+              <use href="#sym-helper" x="296" y="118" width="84" height="112" class="t-butter"/>
+              <use href="#sym-lead" x="214" y="80" width="96" height="128" class="t-orange"/>
+              <path class="paper sk" d="M148 246c0-24 48-42 108-42s108 18 108 42-48 42-108 42-108-18-108-42z"/>
+              <path class="sk" d="M256 288v30M230 322q26-6 52 0"/>
+              <use href="#sym-folder" x="186" y="224" width="64" height="50" class="t-blue"/>
+              <use href="#sym-cardmini" x="264" y="226" width="70" height="49" class="t-sage"/>
+              <use href="#sym-you" x="8" y="150" width="120" height="160" class="t-orange"/>
+              <path class="sk" d="M98 246q24-6 42-22"/>
+              <path class="paper sk sk-2" d="M139 216c5-2 10 1 9 6-1 4-6 6-10 3-3-3-3-7 1-9z"/>
+              <text class="sk-label" x="68" y="334" text-anchor="middle">你</text>
+            </svg>
+          </div>
+          <p class="brand-bar">Harness Relay｜你電腦裡的 AI 小組</p>
+          <aside class="notes">
+            <p>大家都用過 ChatGPT 網頁版吧？問一句，它回一段。今天五分鐘，介紹一種新用法：不是問一個 AI，而是帶一組 AI 小組幫你做事，它叫 Harness Relay。</p>
+            <p><b>比喻</b>：問一位顧問 vs. 帶一個專案小組。</p>
+            <p><b>串場</b>：「先從大家用 AI 最卡的地方講起。」</p>
+            <p class="cue">【操作】上台前先切全螢幕（按 F 或右下角按鈕）；講完按 → 或空白鍵。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-2｜日常痛點：一個對話框，早就裝不下你的工作（40 秒｜講完應在 1:00）
+             事實依據：官網理念宣言「一個對話框，早就裝不下你的工作」四大主張的反面（fact-sheet §一.1 四大核心理念）
+             ============================================================ -->
+        <section class="slide l-split s-pain" data-title="日常痛點：一個對話框裝不下你的工作" data-seconds="40">
+          <header class="slide-head">
+            <h2 class="title"><span class="nw">一個對話框，</span><span class="nw">早就裝不下你的工作</span></h2>
+          </header>
+          <div class="slide-body">
+            <div class="split-text">
+              <ul class="points has-ico">
+                <li><svg class="ico t-butter" viewBox="0 0 120 120" aria-hidden="true"><use href="#sym-cutpaste"/></svg><span>複製貼上，自己當搬運工</span></li>
+                <li><svg class="ico t-blue" viewBox="0 0 120 120" aria-hidden="true"><use href="#sym-loop"/></svg><span>每次都要從頭講背景</span></li>
+                <li><svg class="ico t-orange" viewBox="0 0 140 110" aria-hidden="true"><use href="#sym-mail-q"/></svg><span>不敢放手讓它直接寄出</span></li>
+              </ul>
+            </div>
+            <div class="split-visual">
+              <!-- 圖解：塞爆的對話框；皺眉冒汗的你抱著一疊紙，在 5 個歪斜疊放的視窗之間來回搬 -->
+              <svg class="illus" style="--illus-w:46" viewBox="0 0 460 360" role="img" aria-label="上方一個塞到快爆開的對話框；皺眉冒汗的你抱著一疊紙，在五個歪斜疊在一起的視窗之間搬來搬去">
+                <g transform="rotate(-14 196 32)"><use href="#sym-doc-solid" x="176" y="8" width="40" height="48" class="t-blue"/></g>
+                <g transform="rotate(3 232 28)"><use href="#sym-doc-solid" x="212" y="4" width="40" height="48" class="t-blue"/></g>
+                <g transform="rotate(16 270 34)"><use href="#sym-doc-solid" x="250" y="10" width="40" height="48" class="t-blue"/></g>
+                <use href="#sym-bubble" x="148" y="34" width="156" height="107" class="t-butter"/>
+                <path class="sk sk-3" d="M178 62h100M178 75h108M178 88h94M178 101h102"/>
+                <path class="accent-line sk sk-2 t-orange" d="M140 64l-14-6M138 88l-15 2M316 56l14-8M318 82l15 1"/>
+                <g class="is-before t-dust">
+                  <g transform="rotate(-7 284 194)"><use href="#sym-window-solid" x="220" y="150" width="128" height="90"/></g>
+                  <g transform="rotate(6 364 186)"><use href="#sym-window-solid" x="300" y="140" width="128" height="90"/></g>
+                  <g transform="rotate(3 304 252)"><use href="#sym-window-solid" x="240" y="206" width="128" height="90"/></g>
+                  <g transform="rotate(-6 382 262)"><use href="#sym-window-solid" x="318" y="216" width="128" height="90"/></g>
+                  <g transform="rotate(-2 334 300)"><use href="#sym-window-solid" x="270" y="254" width="128" height="90"/></g>
+                </g>
+                <text class="sk-label" x="400" y="128" text-anchor="middle">視窗 ×5</text>
+                <use href="#sym-you-worried" x="16" y="176" width="132" height="176" class="t-orange"/>
+                <path class="paper sk sk-2" d="M64 280l58-8 6 50-58 8z"/>
+                <path class="paper sk sk-2" d="M68 274l58 3-2 50-58-3z"/>
+                <path class="paper sk sk-2" d="M72 270h58v50H72z"/>
+                <path class="sk sk-3" d="M82 284h38M82 296h38M82 308h24"/>
+                <path class="paper sk sk-2" d="M60 292c4-6 12-6 14 0 2 7-2 14-8 14s-9-7-6-14z"/>
+                <path class="paper sk sk-2" d="M126 288c4-6 12-6 14 0 2 7-2 14-8 14s-9-7-6-14z"/>
+                <path class="sk sk-2" d="M164 238q32-36 72-38"/><path class="sk sk-2" d="M222 190l16 10-16 8"/>
+                <path class="sk sk-2" d="M238 284q-36 26-74 12"/><path class="sk sk-2" d="M178 286l-15 10 17 5"/>
+                <text class="sk-label" x="150" y="168" text-anchor="middle">搬來搬去</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            <p>你有沒有這種經驗？請 AI 整理會議紀錄，得先把檔案一份份貼進去；它回你一大段文字，你再複製回 Word、排版、寄信。AI 很聰明，但搬東西的還是你。再來，每開一個新對話，又要重新交代背景。最後，就算它把信寫好了，你也不太敢讓它直接寄。官網有句話講得很到位：一個對話框，早就裝不下你的工作。</p>
+            <p><b>比喻</b>：你變成在五個視窗之間搬資料的搬運工。</p>
+            <p><b>串場</b>：「那 Harness Relay 怎麼解？一句話就講完。」</p>
+            <p class="cue">【操作】講到三個痛點時，可用雷射筆依序指左側圖示。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-3｜一句話懂：從問一個 AI，到帶一組 AI 小組（45 秒｜講完應在 1:45）★互動元件 1
+             事實依據：Hero 一句話定位＋首頁範例「比較三家報價」（首席成員組 2 人圓桌，一位讀條件、一位核對數字做成報價比較.pdf，寄給採購前等你確認）（fact-sheet §一.1；storyboard §3.1）
+             ============================================================ -->
+        <section class="slide l-compare s-team" data-title="一句話懂：從問一個 AI 到帶一組 AI 小組" data-seconds="45">
+          <header class="slide-head">
+            <h2 class="title"><span class="nw">從問一個 AI，</span><span class="nw">到帶一組 <span class="hl">AI 小組</span></span></h2>
+            <p class="lead" style="max-width:none"><span class="nw">說出想完成的事，</span><span class="nw">AI 組隊動手；</span><span class="nw">重要的事，</span><span class="nw">等你點頭再送出</span></p>
+          </header>
+          <div class="slide-body">
+            <!-- 互動元件 1（ix-toggle）：預設 pane a；→／空白鍵先切到 b 再翻頁；列印時兩欄並排 -->
+            <div class="ix ix-toggle ix-team" data-ix="toggle" data-advance="keys" aria-label="比較：一個 AI 聊天視窗與 AI 小組圓桌">
+              <div class="ix-bar">
+                <p class="ix-task"><b>任務｜</b><span class="nw">比較三家廠商報價，</span><span class="nw">整理好寄給採購</span><span class="tag-demo">示意流程｜取材自官網首頁範例</span></p>
+                <div class="ix-switch" role="group" aria-label="切換比較模式">
+                  <button class="ix-option" type="button" data-target="a">一個 AI 聊天視窗</button>
+                  <button class="ix-option" type="button" data-target="b">AI 小組圓桌</button>
+                </div>
+              </div>
+              <div class="ix-panes" aria-live="polite">
+                <div class="ix-pane is-before t-dust" data-pane="a" data-label="一個 AI 聊天視窗">
+                  <svg class="ix-figure" viewBox="0 -10 320 196" role="img" aria-label="淺灰色調：你抱著三張報價單，旁邊一個聊天視窗">
+                    <use href="#sym-you-worried" x="12" y="8" width="108" height="144"/>
+                    <path class="paper sk sk-2" d="M48 106l44-6 4 36-44 6z"/>
+                    <path class="paper sk sk-2" d="M52 102l44 2-1 36-44-2z"/>
+                    <path class="paper sk sk-2" d="M56 98h44v36H56z"/>
+                    <path class="sk sk-3" d="M64 110h28M64 120h28"/>
+                    <path class="sk sk-2" d="M118 104q22-14 40-36"/><path class="sk sk-2" d="M146 64l14 2-4 14"/>
+                    <use href="#sym-bubble" x="164" y="14" width="146" height="100"/>
+                    <path class="sk sk-3" d="M192 40h84M192 54h96M192 68h60"/>
+                    <text class="sk-label" x="66" y="168" text-anchor="middle">你</text>
+                    <text class="sk-label" x="236" y="144" text-anchor="middle">聊天視窗</text>
+                  </svg>
+                  <ol class="ix-list">
+                    <li style="--i:0"><span class="num">1</span><span><span class="nw">你把 3 份報價，</span><span class="nw">一份份貼進對話框</span></span></li>
+                    <li style="--i:1"><span class="num">2</span><span>AI 回你一段整理好的文字</span></li>
+                    <li style="--i:2"><span class="num">3</span><span><span class="nw">你再複製到文件、</span><span class="nw">自己排版</span></span></li>
+                    <li style="--i:3"><span class="num">4</span><span><span class="nw">你自己開信箱、</span><span class="nw">夾檔、寄出</span></span></li>
+                  </ol>
+                  <p class="ix-caption">你＝搬運工＋排版員＋寄件人</p>
+                </div>
+                <div class="ix-pane t-orange" data-pane="b" data-label="AI 小組圓桌">
+                  <svg class="ix-figure" viewBox="0 -10 320 196" role="img" aria-label="暖色調：組長和隊員甲、乙圍著圓桌，桌上一份報價比較文件">
+                    <text class="sk-label" x="160" y="20" text-anchor="middle">組長</text>
+                    <path class="blob" style="fill:var(--c-butter)" d="M66 134c0-13 45-24 100-24s100 11 100 24-45 24-100 24-100-11-100-24z"/>
+                    <use href="#sym-helper" x="62" y="46" width="66" height="88" class="t-sage"/>
+                    <use href="#sym-helper" x="192" y="46" width="66" height="88" class="t-butter"/>
+                    <use href="#sym-lead" x="122" y="24" width="78" height="104" class="t-orange"/>
+                    <path class="paper sk" d="M60 128c0-13 45-24 100-24s100 11 100 24-45 24-100 24-100-11-100-24z"/>
+                    <use href="#sym-doc" x="142" y="106" width="36" height="43" class="t-blue"/>
+                    <text class="sk-label" x="66" y="82" text-anchor="end">甲</text>
+                    <text class="sk-label" x="256" y="82">乙</text>
+                    <text class="sk-label" x="160" y="172" text-anchor="middle">報價比較</text>
+                  </svg>
+                  <ol class="ix-list">
+                    <li style="--i:0"><span class="num">1</span><span><span class="nw">組長看完題目，</span><span class="nw">找 2 位隊員組小組</span></span></li>
+                    <li style="--i:1"><span class="num">2</span><span><span class="nw">隊員甲：</span><span class="nw">讀交期、保固、付款條件</span></span></li>
+                    <li style="--i:2"><span class="num">3</span><span><span class="nw">隊員乙：核對數字，</span><span class="nw">做成「報價比較.pdf」</span></span></li>
+                    <li style="--i:3"><span class="num">4</span><span><span class="nw">寄給採購前，</span><span class="nw">停下來問你</span></span></li>
+                  </ol>
+                  <div class="ix-foot">
+                    <div class="confirm" role="note" aria-label="確認卡：需要你決定，確認寄出或先不要">
+                      <span class="confirm-title">需要你決定</span>
+                      <span class="confirm-btns"><span class="confirm-btn is-yes">確認寄出</span><span class="confirm-btn">先不要</span></span>
+                    </div>
+                    <p class="ix-caption">你＝<span class="hl">拍板的主管</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            <p>一句話：你說出想完成的事，AI 會組成小組分工動手，重要的事等你點頭才送出。用官網的例子：比較三家廠商報價。</p>
+            <p><span class="cue">（停在左邊）</span>用一個聊天視窗，你要自己貼、自己整理、自己寄。</p>
+            <p><span class="cue">（點「AI 小組圓桌」，或按 → ／空白鍵）</span>換成 AI 小組：組長找兩位隊員，一位看交期、保固、付款，一位核對數字、做成比較表；要寄給採購前，它會停下來問你。你從搬運工，變成拍板的主管。</p>
+            <p><b>比喻</b>：從「搬運工」變成「拍板的主管」。</p>
+            <p><b>串場</b>：「這背後，是三個核心價值。」</p>
+            <p class="cue">【操作】翻到本頁時停在「一個 AI 聊天視窗」；切到「AI 小組圓桌」後再按 → 才會翻頁。想重講點左邊按鈕（或按 ←）。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-4｜3 大核心價值：分工・動手・把關（50 秒｜講完應在 2:35）
+             事實依據：官網四大主張濃縮（講清楚目標讓團隊去跑、直接進檔案和畫面、先看過再放行）＋ #safety 本機執行＋ #control 待送出匣（fact-sheet §四.1）
+             ============================================================ -->
+        <section class="slide l-cards s-values" data-title="3 大核心價值：分工・動手・把關" data-seconds="50">
+          <header class="slide-head">
+            <h2 class="title"><span class="em">3</span> 大核心價值</h2>
+          </header>
+          <div class="slide-body">
+            <div class="cards">
+              <article class="card t-orange">
+                <h3>分工</h3>
+                <svg class="card-fig" viewBox="0 0 230 150" role="img" aria-label="組長拿著夾板，和隊員甲、乙、丙圍著圓桌，彼此用雙向箭頭互相核對">
+                  <path class="blob" style="fill:var(--c-butter)" d="M26 126c0-12 40-22 92-22s92 10 92 22-40 22-92 22-92-10-92-22z"/>
+                  <use href="#sym-helper" x="0" y="42" width="60" height="80" class="t-sage"/>
+                  <use href="#sym-helper" x="114" y="42" width="60" height="80" class="t-butter"/>
+                  <use href="#sym-helper" x="168" y="42" width="60" height="80" class="t-blue"/>
+                  <use href="#sym-lead" x="48" y="10" width="72" height="96" class="t-orange"/>
+                  <path class="paper sk" d="M20 120c0-12 40-22 92-22s92 10 92 22-40 22-92 22-92-10-92-22z"/>
+                  <path class="accent-line sk sk-2 t-orange" d="M26 50q8-18 26-24M44 22l8 4-4 8M26 50l-1-9M26 50l8-3"/>
+                  <path class="accent-line sk sk-2 t-orange" d="M118 24q20-2 28 20M126 18l-8 6 7 6M146 44l1-9M146 44l-8-3"/>
+                  <path class="accent-line sk sk-2 t-orange" d="M156 46q18-14 36 0M160 38l-4 8 9 2M192 46l-8 1M192 46l1-8"/>
+                </svg>
+                <p>一組 AI 分工，<br>互相核對</p>
+              </article>
+              <article class="card t-blue">
+                <h3>動手</h3>
+                <svg class="card-fig" viewBox="0 0 230 150" role="img" aria-label="打開的資料夾，旁邊一個預覽視窗，視窗上有一圈芥末黃螢光筆圈和滑鼠游標">
+                  <g transform="rotate(-10 52 44)"><use href="#sym-doc-solid" x="28" y="14" width="48" height="58" class="t-blue"/></g>
+                  <use href="#sym-folder" x="0" y="54" width="112" height="88" class="t-blue"/>
+                  <use href="#sym-window-solid" x="108" y="26" width="120" height="84" class="t-blue"/>
+                  <path class="sk" style="stroke:var(--c-butter);stroke-width:calc(var(--sw-1) * 2.2)" d="M124 68c0-11 12-18 27-17 15 0 25 7 24 16-1 10-12 16-27 16-15-1-24-6-24-15z"/>
+                  <path class="sk sk-2" d="M124 68c0-11 12-18 27-17 15 0 25 7 24 16-1 10-12 16-27 16-15-1-24-6-24-15z"/>
+                  <use href="#sym-pointer" x="160" y="76" width="34" height="40"/>
+                  <use href="#sym-spark" x="186" y="58" width="28" height="28" class="t-orange"/>
+                </svg>
+                <p>直接進資料夾，<br>成品邊看邊改</p>
+              </article>
+              <article class="card t-sage">
+                <h3>把關</h3>
+                <svg class="card-fig" viewBox="0 0 230 150" role="img" aria-label="小房子代表你的電腦，屋裡放著待送出匣，吊牌寫等你點頭，旁邊你的手拿著印章">
+                  <use href="#sym-house" x="0" y="8" width="136" height="126" class="t-blue"/>
+                  <use href="#sym-outbox" x="24" y="64" width="90" height="62" class="t-sage"/>
+                  <path class="sk sk-2" d="M104 98q16 2 26 22"/>
+                  <path class="blob" style="fill:var(--c-sage-tint)" d="M128 116h96c3 0 5 2 5 5v20c0 3-2 5-5 5h-96c-3 0-5-2-5-5v-20c0-3 2-5 5-5z"/>
+                  <path class="paper sk sk-2" d="M124 112h96c3 0 5 2 5 5v20c0 3-2 5-5 5h-96c-3 0-5-2-5-5v-20c0-3 2-5 5-5z"/>
+                  <circle class="ink" cx="131" cy="127" r="2.6"/>
+                  <text class="sk-label" x="180" y="134" text-anchor="middle">等你點頭</text>
+                  <use href="#sym-stamp" x="146" y="0" width="80" height="98" class="t-sage"/>
+                </svg>
+                <p>在你電腦裡跑，<br>你點頭才送出</p>
+              </article>
+            </div>
+          </div>
+          <aside class="notes">
+            <p>第一個，分工。不是一個 AI 單打獨鬥，而是組長依題目幫你找人，大家分工、互相挑毛病，就像公司裡的專案小組。</p>
+            <p>第二個，動手。AI 直接進到你指定的資料夾讀檔案、把成品存好；做出來的網頁、圖表就在旁邊預覽，哪裡不滿意，點一下請它改。</p>
+            <p>第三個，把關。軟體裝在你自己的電腦裡跑，寄信、發訊息這種事，一定先等你點頭。<span class="skip">【可省】AI 難免出錯，重點是最後一關永遠在你手上。</span></p>
+            <p><b>比喻</b>：專案小組（分工）、在設計稿上圈一圈（動手）、秘書等你簽名（把關）。</p>
+            <p><b>串場</b>：「講概念有點抽象，直接看三個日常場景。」</p>
+            <p class="cue">【操作】本頁無互動，三欄翻到時依序淡入。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-5｜場景 1：4 份會議筆記 → 1 頁摘要（40 秒｜講完應在 3:15）
+             事實依據：首頁範例「整理會議筆記」（讀這週 4 場會議筆記 → 本週會議摘要.pdf → 寄給 3 位同事前跳出「需要你決定」確認卡）＋「直接讀寫本機資料夾」（fact-sheet §一.1）。官網範例是一位隊員從頭做到尾。
+             ============================================================ -->
+        <section class="slide l-flow s-meeting" data-title="場景 1：4 份會議筆記 → 1 頁摘要" data-seconds="40">
+          <header class="slide-head">
+            <p class="kicker">場景 1｜行政・專案助理</p>
+            <h2 class="title">4 份會議筆記 → <span class="hl">1 頁摘要</span></h2>
+          </header>
+          <div class="slide-body">
+            <ol class="flow flow-scene">
+              <li class="flow-step">
+                <svg class="flow-fig" viewBox="0 0 220 200" role="img" aria-label="資料夾旁散落四份會議筆記：兩張便利貼、兩頁筆記">
+                  <g transform="rotate(-14 44 56)"><use href="#sym-note" x="14" y="26" width="58" height="58" class="t-butter"/></g>
+                  <g transform="rotate(-5 100 42)"><use href="#sym-doc-solid" x="74" y="8" width="52" height="62" class="t-blue"/></g>
+                  <g transform="rotate(9 152 44)"><use href="#sym-doc-solid" x="126" y="12" width="52" height="62" class="t-blue"/></g>
+                  <g transform="rotate(13 190 72)"><use href="#sym-note" x="164" y="46" width="52" height="52" class="t-butter"/></g>
+                  <use href="#sym-folder" x="46" y="76" width="126" height="99" class="t-blue"/>
+                  <text class="sk-label" x="110" y="196" text-anchor="middle">4 份筆記</text>
+                </svg>
+                <p class="flow-cap">指定資料夾，<br>AI 直接讀檔</p>
+              </li>
+              <li class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 120 48"><use href="#sym-arrow"/></svg></li>
+              <li class="flow-step">
+                <svg class="flow-fig" viewBox="0 0 220 200" role="img" aria-label="隊員甲一手拿放大鏡讀筆記，一手寫摘要，從頭做到尾">
+                  <use href="#sym-helper" x="52" y="14" width="114" height="152" class="t-sage"/>
+                  <path class="blob" style="fill:var(--c-dust)" d="M14 142h202v14H14z"/>
+                  <path class="paper sk" d="M8 136q102-4 204 0v14q-102 3-204 0z"/>
+                  <path class="sk sk-2" d="M28 150v24M192 150v24"/>
+                  <use href="#sym-magnifier" x="2" y="58" width="72" height="72" class="t-blue"/>
+                  <g transform="rotate(-8 176 116)"><use href="#sym-doc-solid" x="150" y="86" width="52" height="62" class="t-blue"/></g>
+                  <g transform="rotate(30 196 92)"><use href="#sym-pen" x="184" y="58" width="22" height="44" class="t-orange"/></g>
+                  <text class="sk-label" x="110" y="196" text-anchor="middle">隊員甲</text>
+                </svg>
+                <p class="flow-cap">整理成<br>「本週會議摘要.pdf」</p>
+              </li>
+              <li class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 120 48"><use href="#sym-arrow"/></svg></li>
+              <li class="flow-step">
+                <div class="flow-figbox">
+                  <svg class="flow-fig" viewBox="0 0 280 140" role="img" aria-label="一頁整齊的本週會議摘要，準備寄給三位同事">
+                    <use href="#sym-doc-solid" x="6" y="0" width="92" height="110" class="t-blue"/>
+                    <use href="#sym-arrow" x="102" y="44" width="56" height="22"/>
+                    <use href="#sym-head" x="160" y="34" width="42" height="49" class="t-dust"/>
+                    <use href="#sym-head" x="198" y="24" width="42" height="49" class="t-dust"/>
+                    <use href="#sym-head" x="236" y="34" width="42" height="49" class="t-dust"/>
+                    <text class="sk-label" x="52" y="134" text-anchor="middle">1 頁摘要</text>
+                    <text class="sk-label" x="218" y="110" text-anchor="middle">寄給 3 位同事</text>
+                  </svg>
+                  <div class="confirm" role="note" aria-label="確認卡：需要你決定，確認寄出或先不要">
+                    <span class="confirm-title">需要你決定</span>
+                    <span class="confirm-btns"><span class="confirm-btn is-yes">確認寄出</span><span class="confirm-btn">先不要</span></span>
+                  </div>
+                </div>
+                <p class="flow-cap">寄給同事前，<span class="hl">先問你</span></p>
+              </li>
+            </ol>
+          </div>
+          <aside class="notes">
+            <p>第一個場景，大家一定有感。這禮拜開了四場會，筆記散在資料夾裡。你只要說：讀這週四場會議筆記，整理成一頁摘要，寄給三位同事。AI 隊員會直接進資料夾讀檔，從頭做到尾，做出一份「本週會議摘要」PDF 存回去。要寄出之前，畫面跳出一張卡片：確認寄出，還是先不要？<span class="skip">【可省】就像秘書把文件放你桌上，等你簽名。</span></p>
+            <p><b>比喻</b>：秘書把文件放桌上等你簽名。</p>
+            <p><b>串場</b>：「第二個場景，跟做東西有關。」</p>
+            <p class="cue">【操作】無互動；講到「確認寄出，還是先不要」時指向右側確認卡。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-6｜場景 2：做網頁、簡報，點哪改哪（40 秒｜講完應在 3:55）★互動元件 2
+             事實依據：「即時預覽」與「圈選提問」點選畫面元件請成員修改，改完預覽自動更新（fact-sheet §一.1）。尾牙報名頁為示意內容。
+             元件做法：ix-steps 熱點版（design-system §7.2），修改逐步累積：fix1 改標題 → fix2 再改配色 → done 三項全改。
+             ============================================================ -->
+        <section class="slide l-split s-preview" data-title="場景 2：做網頁、簡報，點哪改哪" data-seconds="40">
+          <header class="slide-head">
+            <p class="kicker">場景 2｜行銷・活動企劃</p>
+            <h2 class="title">做網頁、簡報，<span class="hl">點哪改哪</span></h2>
+          </header>
+          <div class="slide-body">
+            <div class="split-text">
+              <ul class="points has-ico">
+                <li><svg class="ico t-blue" viewBox="0 0 200 140" aria-hidden="true"><use href="#sym-window-solid"/></svg><span>成品直接在旁邊預覽</span></li>
+                <li><svg class="ico t-butter" viewBox="0 0 120 120" aria-hidden="true"><use href="#sym-marker"/></svg><span>圈起來，說要怎麼改</span></li>
+                <li><svg class="ico t-sage" viewBox="0 0 120 120" aria-hidden="true"><use href="#sym-refresh"/></svg><span>改完畫面馬上更新</span></li>
+              </ul>
+            </div>
+            <div class="split-visual">
+              <div class="ix ix-steps ix-preview" data-ix="steps" data-advance="keys" aria-label="點哪改哪：圈選微調示範">
+                <div class="ix-print-asks print-only">
+                  <p><span class="num">1</span>標題再大一點</p><p><span class="num">2</span>顏色換暖一點</p><p><span class="num">3</span>按鈕加上截止日</p>
+                </div>
+                <div class="ix-panes" aria-live="polite">
+                  <!-- 熱點層一定要是 .ix-panes 的第一個子元素（design-system §7.2） -->
+                  <div class="ix-hotspots">
+                    <button class="ix-step-btn ix-hot" type="button" data-target="fix1" style="--x:7.5%;--y:42%;--xm:24px;--ym:29%" aria-label="熱點 1：標題再大一點"><span class="ix-step-no">1</span></button>
+                    <button class="ix-step-btn ix-hot" type="button" data-target="fix2" style="--x:91%;--y:42%;--xm:calc(100% - 22px);--ym:38%" aria-label="熱點 2：顏色換暖一點"><span class="ix-step-no">2</span></button>
+                    <button class="ix-step-btn ix-hot" type="button" data-target="done" style="--x:7.5%;--y:87%;--xm:24px;--ym:66%" aria-label="熱點 3：按鈕加上截止日"><span class="ix-step-no">3</span></button>
+                  </div>
+                  <figure class="ix-pane is-before t-dust" data-pane="before" data-label="修改前">
+                    <div class="pv" role="img" aria-label="即時預覽（示意）：部門尾牙報名網頁，小標題靠左、冷灰背景、按鈕寫報名">
+                      <div class="pv-bar" aria-hidden="true"><span>即時預覽（示意）</span><span class="pv-dots"><i></i><i></i><i></i></span></div>
+                      <div class="pv-page" aria-hidden="true">
+                        <div class="pv-hero"><p class="pv-title">部門尾牙報名</p><p class="pv-sub">1/22 晚上 6:30．<span class="nw">一起吃飯抽大獎</span></p></div>
+                        <span class="pv-btn"><span class="pv-old">報名</span><span class="pv-new">1/8 前報名</span></span>
+                      </div>
+                    </div>
+                  </figure>
+                  <figure class="ix-pane t-butter" data-pane="fix1" data-print="hide" data-label="① 標題再大一點">
+                    <div class="pv" role="img" aria-label="圈起標題並要求標題再大一點，隊員修改後標題放大置中">
+                      <div class="pv-bar" aria-hidden="true"><span>即時預覽（示意）</span><span class="pv-dots"><i></i><i></i><i></i></span></div>
+                      <div class="pv-page" aria-hidden="true">
+                        <div class="pv-hero"><p class="pv-title">部門尾牙報名</p><p class="pv-sub">1/22 晚上 6:30．<span class="nw">一起吃飯抽大獎</span></p></div>
+                        <span class="pv-btn"><span class="pv-old">報名</span><span class="pv-new">1/8 前報名</span></span>
+                      </div>
+                      <span class="pv-ring" style="left:11%;right:14%;top:27%;height:28%" aria-hidden="true"></span>
+                      <p class="pv-ask"><span class="ask-text">標題再大一點</span><span class="pv-status"><span class="ix-busy">隊員修改中…</span><span class="pv-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>已更新</span></span></p>
+                    </div>
+                  </figure>
+                  <figure class="ix-pane t-butter" data-pane="fix2" data-print="hide" data-label="② 顏色換暖一點">
+                    <div class="pv" role="img" aria-label="圈起背景並要求顏色換暖一點，背景改成米黃與暖橘">
+                      <div class="pv-bar" aria-hidden="true"><span>即時預覽（示意）</span><span class="pv-dots"><i></i><i></i><i></i></span></div>
+                      <div class="pv-page" aria-hidden="true">
+                        <div class="pv-hero"><p class="pv-title">部門尾牙報名</p><p class="pv-sub">1/22 晚上 6:30．<span class="nw">一起吃飯抽大獎</span></p></div>
+                        <span class="pv-btn"><span class="pv-old">報名</span><span class="pv-new">1/8 前報名</span></span>
+                      </div>
+                      <span class="pv-ring" style="left:80%;right:1.5%;top:21%;height:36%" aria-hidden="true"></span>
+                      <p class="pv-ask"><span class="ask-text">顏色換暖一點</span><span class="pv-status"><span class="ix-busy">隊員修改中…</span><span class="pv-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>已更新</span></span></p>
+                    </div>
+                  </figure>
+                  <figure class="ix-pane t-sage" data-pane="done" data-label="修改後（依 ①②③）">
+                    <div class="pv" role="img" aria-label="修改後：大標題置中、米黃暖橘背景、按鈕寫 1/8 前報名">
+                      <div class="pv-bar" aria-hidden="true"><span>即時預覽（示意）</span><span class="pv-dots"><i></i><i></i><i></i></span></div>
+                      <div class="pv-page" aria-hidden="true">
+                        <div class="pv-hero"><p class="pv-title">部門尾牙報名</p><p class="pv-sub">1/22 晚上 6:30．<span class="nw">一起吃飯抽大獎</span></p></div>
+                        <span class="pv-btn"><span class="pv-old">報名</span><span class="pv-new">1/8 前報名</span></span>
+                      </div>
+                      <p class="pv-ask"><span class="ask-text">按鈕加上截止日</span><span class="pv-status"><span class="ix-busy">隊員修改中…</span><span class="pv-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>已更新</span></span></p>
+                    </div>
+                  </figure>
+                  <svg class="ix-print-arrow print-only" viewBox="0 0 120 48" aria-hidden="true"><use href="#sym-arrow"/></svg>
+                </div>
+                <div class="ix-foot-row">
+                  <button class="ix-step-btn ix-reset deck-btn" type="button" data-target="before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>重新示範</button>
+                  <p class="tag-demo">依序點 <span class="num">1</span><span class="num">2</span><span class="num">3</span></p>
+                </div>
+                <p class="tag-demo print-only pv-foot">示意畫面｜功能：即時預覽＋圈選提問（點選畫面請 AI 修改）</p>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            <p>做活動網頁或簡報時，AI 做好的成品就直接在旁邊預覽。不滿意？我示範一下：</p>
+            <p><span class="cue">（點 ①，或按 →）</span>圈起來說「標題大一點」；<span class="cue">（點 ②）</span>「顏色暖一點」；<span class="cue">（點 ③）</span>「加上截止日」。改完，畫面馬上更新。</p>
+            <p>就像拿螢光筆在設計稿上圈一圈，三句話、三個圈，就改完了，不用再打一大段字去形容。</p>
+            <p><b>比喻</b>：拿螢光筆在設計稿上圈給同事看。</p>
+            <p><b>串場</b>：「最後一個場景，你不在電腦前，事情也照樣進行。」</p>
+            <p class="cue">【操作】依序點熱點 ①②③（或每次按 → ／空白鍵），每點一下等畫面更新再講下一句；走到 ③ 之後再按 → 才翻頁。要重講點「重新示範」（或按 ← 退回）。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-7｜場景 3：定時自動跑，手機看進度（40 秒｜講完應在 4:35）
+             事實依據：案例「追逾期帳款排程」（每個工作日 09:00、寄提醒信前在待送出匣確認）＋ Tailscale 手機遠端（同一個帳號的私人連線、一次性登入碼）與鎖屏通知（fact-sheet §一.1；§一.2 事實邊界第 6、7 條）。不講任何安裝或設定步驟。
+             ============================================================ -->
+        <section class="slide l-flow s-auto" data-title="場景 3：定時自動跑，手機看進度" data-seconds="40">
+          <header class="slide-head">
+            <p class="kicker">場景 3｜財務・業務・常外出的人</p>
+            <h2 class="title">定時自動跑，<span class="hl">手機看進度</span></h2>
+          </header>
+          <div class="slide-body">
+            <ol class="flow flow-scene">
+              <li class="flow-step">
+                <svg class="flow-fig" viewBox="0 0 220 170" role="img" aria-label="鬧鐘指著 9 點，旁邊小月曆塗上週一到週五">
+                  <use href="#sym-clock9" x="4" y="4" width="112" height="121" class="t-butter"/>
+                  <use href="#sym-calendar" x="112" y="54" width="104" height="82" class="t-blue"/>
+                  <text class="sk-label" x="110" y="164" text-anchor="middle">每個工作日 9:00</text>
+                </svg>
+                <p class="flow-cap">每個工作日 9:00<br>自動追帳款</p>
+              </li>
+              <li class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 120 48"><use href="#sym-arrow"/></svg></li>
+              <li class="flow-step">
+                <svg class="flow-fig" viewBox="0 0 220 170" role="img" aria-label="隊員乙翻帳本、寫好三封提醒信，放進掛著等你點頭吊牌的待送出匣">
+                  <use href="#sym-helper" x="0" y="24" width="90" height="120" class="t-butter"/>
+                  <use href="#sym-ledger" x="8" y="100" width="80" height="57" class="t-blue"/>
+                  <g transform="rotate(-12 113 36)"><use href="#sym-envelope" x="94" y="22" width="40" height="28" class="t-blue"/></g>
+                  <g transform="rotate(4 150 24)"><use href="#sym-envelope" x="130" y="10" width="40" height="28" class="t-blue"/></g>
+                  <g transform="rotate(14 186 42)"><use href="#sym-envelope" x="166" y="28" width="40" height="28" class="t-blue"/></g>
+                  <use href="#sym-outbox" x="110" y="60" width="106" height="73" class="t-sage"/>
+                  <path class="sk sk-2" d="M198 118q8 8 2 20"/>
+                  <path class="blob" style="fill:var(--c-sage-tint)" d="M126 142h86c3 0 5 2 5 5v18c0 3-2 5-5 5h-86c-3 0-5-2-5-5v-18c0-3 2-5 5-5z"/>
+                  <path class="paper sk sk-2" d="M122 138h86c3 0 5 2 5 5v18c0 3-2 5-5 5h-86c-3 0-5-2-5-5v-18c0-3 2-5 5-5z"/>
+                  <text class="sk-label" x="165" y="159" text-anchor="middle">等你點頭</text>
+                </svg>
+                <p class="flow-cap">提醒信先放<br>「待送出匣」</p>
+              </li>
+              <li class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 120 48"><use href="#sym-arrow"/></svg></li>
+              <li class="flow-step">
+                <svg class="flow-fig" viewBox="0 0 300 170" role="img" aria-label="手機鎖屏跳出通知：AI 小組有 3 封提醒信待確認；手機和家裡的電腦之間，是一條帶鎖頭、只有你連得上的私人連線">
+                  <use href="#sym-house" x="0" y="66" width="100" height="93" class="t-blue"/>
+                  <use href="#sym-monitor" x="22" y="110" width="42" height="37" class="t-blue"/>
+                  <path class="sk sk-2" d="M104 124l12-1M126 122l12-1M180 117l12-1M202 116l12-1"/>
+                  <use href="#sym-lock" x="142" y="96" width="34" height="40" class="t-sage"/>
+                  <use href="#sym-phone" x="224" y="46" width="68" height="119" class="t-sage"/>
+                  <path class="blob" style="fill:var(--c-butter)" d="M118 8h174c3 0 5 2 5 5v42c0 3-2 5-5 5h-28l-6 12-8-12H118c-3 0-5-2-5-5V13c0-3 2-5 5-5z"/>
+                  <path class="paper sk sk-2" d="M114 4h174c3 0 5 2 5 5v42c0 3-2 5-5 5h-28l-6 12-8-12H114c-3 0-5-2-5-5V9c0-3 2-5 5-5z"/>
+                  <text class="sk-label" x="124" y="27">AI 小組：</text>
+                  <text class="sk-label" x="124" y="50">3 封提醒信待確認</text>
+                  <text class="sk-label" x="160" y="164" text-anchor="middle">只有你連得上</text>
+                </svg>
+                <p class="flow-cap">要你拍板，<br>手機鎖屏就通知</p>
+              </li>
+            </ol>
+            <p class="caption flow-foot">手機透過 Tailscale（私人安全連線工具）連回你的電腦</p>
+          </div>
+          <aside class="notes">
+            <p>你也可以設定自動任務，像設鬧鐘一樣。例如每個工作日早上九點，自動追蹤逾期帳款、寫好提醒信。信不會直接寄出，而是先放進「待送出匣」等你點頭。</p>
+            <p>人在外面也沒關係：透過一條只有你的裝置、用同一個帳號才連得上的私人連線，手機就能連回電腦；需要你拍板時，手機鎖屏會跳通知，打開就能看進度。</p>
+            <p><b>比喻</b>：設好鬧鐘的助理；只有你自己連得上的私人連線。</p>
+            <p><b>串場</b>：「好，最後講下一步。」</p>
+            <p class="cue">【操作】無互動；不講任何安裝或設定步驟。</p>
+          </aside>
+        </section>
+
+        <!-- ============================================================
+             5-8｜下一步：挑一件瑣事，交給 AI 小組（25 秒｜講完應在 5:00）
+             事實依據：官網 12 支案例錄影、#faq 授權與費用邊界（軟體本身個人／內部使用免費，AI 用量依各家方案計費）（fact-sheet §一.1；§一.2 事實邊界第 1 條；§二 紅線 1）
+             ============================================================ -->
+        <section class="slide l-split is-flip s-next" data-title="下一步：挑一件瑣事，交給 AI 小組" data-seconds="25">
+          <header class="slide-head">
+            <h2 class="title"><span class="nw">下一步：</span><span class="nw">挑一件瑣事，</span><span class="nw">交給 <span class="hl">AI 小組</span></span></h2>
+          </header>
+          <div class="slide-body">
+            <div class="split-text">
+              <ul class="stamps" aria-label="回顧：分工、動手、把關">
+                <li class="t-orange" style="--rot:-6deg">分工</li>
+                <li class="t-blue" style="--rot:3deg">動手</li>
+                <li class="t-sage" style="--rot:-2deg">把關</li>
+              </ul>
+              <a class="url-bar" href="https://harnessrelay.app/zh-TW/" target="_blank" rel="noopener" aria-label="Harness Relay 官網：harnessrelay.app/zh-TW">
+                <span class="url-top" aria-hidden="true"><span class="pv-dots"><i></i><i></i><i></i></span><span class="url-hint">官網</span></span>
+                <span class="url"><span>harnessrelay.app/</span><span>zh-TW</span></span>
+              </a>
+              <ul class="end-notes">
+                <li>官網有 12 支真實案例錄影</li>
+                <li>軟體個人與內部使用免費；<br>AI 用量依你原本的方案</li>
+              </ul>
+            </div>
+            <div class="split-visual">
+              <!-- 圖解：你翹腳喝咖啡、表情放鬆；旁邊 AI 小組在桌邊忙 -->
+              <svg class="illus" style="--illus-w:37" viewBox="0 0 380 326" role="img" aria-label="你翹腳喝咖啡、表情放鬆，旁邊的 AI 小組正在桌邊忙著整理資料">
+                <use href="#sym-helper" x="166" y="40" width="72" height="96" class="t-sage"/>
+                <use href="#sym-helper" x="234" y="22" width="72" height="96" class="t-butter"/>
+                <use href="#sym-helper" x="302" y="40" width="72" height="96" class="t-blue"/>
+                <path class="sk sk-3" d="M180 40q-8-8-2-18M372 40q8-8 2-18M250 22q-6-8 0-16"/>
+                <g transform="rotate(-12 290 22)"><use href="#sym-doc-solid" x="276" y="2" width="28" height="34" class="t-blue"/></g>
+                <path class="blob" style="fill:var(--c-dust)" d="M172 124q104-4 206 0v14q-104 4-206 0z"/>
+                <path class="paper sk" d="M166 118q104-4 206 0v14q-104 4-206 0z"/>
+                <path class="sk" d="M184 134v56M354 134v56"/>
+                <use href="#sym-folder" x="186" y="86" width="56" height="44" class="t-blue"/>
+                <use href="#sym-doc-solid" x="256" y="82" width="34" height="41" class="t-blue"/>
+                <use href="#sym-monitor" x="306" y="80" width="50" height="44" class="t-blue"/>
+                <use href="#sym-you-relax" x="0" y="112" width="170" height="181" class="t-orange"/>
+                <text class="sk-label" x="84" y="320" text-anchor="middle">你：喝杯咖啡</text>
+                <text class="sk-label" x="270" y="222" text-anchor="middle">AI 小組：開工中</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            <p>分工、動手、把關，從問一個 AI，變成帶一組 AI 小組。官網有十二支真實案例錄影；軟體個人和內部使用免費，AI 用量照你原本的方案。回去挑一件這週最瑣碎的事，交給 AI 小組試試看。謝謝大家！</p>
+            <p><b>比喻</b>：把瑣事交給小組，自己喝杯咖啡。</p>
+            <p><b>串場</b>：結尾頁，無過渡；直接進入問答。</p>
+            <p class="cue">【操作】停在本頁進入問答；不示範下載或安裝。網址可點，會另開分頁到官網。</p>
+          </aside>
+        </section>
+
+        <!-- ==== SLIDES END ==== -->
+        <div class="deck-progress" aria-hidden="true"><span class="deck-progress-bar"></span></div>
+      </div>
+    </div>
+
+    <nav class="deck-controls" aria-label="投影片操控">
+      <button class="deck-btn" type="button" data-action="prev" aria-label="上一頁" title="上一頁（←）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="deck-counter" aria-hidden="true">1 / 8</span>
+      <button class="deck-btn" type="button" data-action="next" aria-label="下一頁" title="下一頁（→／Space）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="deck-btn" type="button" data-action="notes" aria-label="講者備忘錄" aria-pressed="false" title="講者備忘錄（N）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 9h8M8 13h8M8 17h5"/></svg>
+      </button>
+      <button class="deck-btn" type="button" data-action="fullscreen" aria-label="全螢幕" aria-pressed="false" title="全螢幕（F）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+      </button>
+    </nav>
+
+    <aside class="deck-notes" aria-label="講者備忘錄"></aside>
+    <p class="deck-live sr-only" aria-live="polite"></p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function init() {
+        var deck = document.querySelector('.deck');
+        if (!deck) return;
+
+        var viewport = deck.querySelector('.deck-viewport');
+        var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+        var total = slides.length;
+        if (!total) return;
+
+        var progressBar = deck.querySelector('.deck-progress-bar');
+        var counterEl = deck.querySelector('.deck-counter');
+        var liveEl = deck.querySelector('.deck-live');
+        var notesPanel = deck.querySelector('.deck-notes');
+        var btnPrev = deck.querySelector('[data-action="prev"]');
+        var btnNext = deck.querySelector('[data-action="next"]');
+        var btnNotes = deck.querySelector('[data-action="notes"]');
+        var btnFs = deck.querySelector('[data-action="fullscreen"]');
+
+        var current = -1;
+        var isNotesOpen = false;
+        var idleTimer = null;
+
+        var reflowQuery = window.matchMedia('(max-width: 640px), (max-height: 400px)');
+        var touchQuery = window.matchMedia('(hover: none), (pointer: coarse)');
+
+        /* 時間統計 */
+        var slideSeconds = slides.map(function (s) {
+          var v = parseInt(s.getAttribute('data-seconds'), 10);
+          return isNaN(v) || v < 0 ? 0 : v;
+        });
+        var cumulativeStart = [];
+        var totalPlanned = 0;
+        for (var i = 0; i < total; i++) {
+          cumulativeStart.push(totalPlanned);
+          totalPlanned += slideSeconds[i];
+        }
+        var targetAttr = parseInt(deck.getAttribute('data-target-seconds'), 10);
+        var targetSeconds = (!isNaN(targetAttr) && targetAttr > 0) ? targetAttr : totalPlanned;
+
+        function fmtTime(sec) {
+          var abs = Math.round(Math.abs(sec));
+          var m = Math.floor(abs / 60);
+          var s = abs % 60;
+          return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function slideTitle(idx) {
+          var s = slides[idx];
+          return (s && s.getAttribute('data-title')) || ('第 ' + (idx + 1) + ' 頁');
+        }
+
+        /* 初始化每頁無障礙屬性 */
+        slides.forEach(function (slide, idx) {
+          slide.setAttribute('role', 'group');
+          slide.setAttribute('aria-roledescription', '投影片');
+          slide.setAttribute('aria-label', '第 ' + (idx + 1) + ' 頁，共 ' + total + ' 頁：' + slideTitle(idx));
+        });
+
+        /* 互動元件（ix-toggle / ix-steps 共用切換器） */
+        var slideIxMap = slides.map(function () { return []; });
+
+        function setupInteractive(el, slideIdx) {
+          var type = el.getAttribute('data-ix');
+          var advanceKeys = el.getAttribute('data-advance') === 'keys';
+          var panes = Array.prototype.slice.call(el.querySelectorAll('.ix-pane'));
+          if (!panes.length) return null;
+
+          var buttons = Array.prototype.slice.call(
+            el.querySelectorAll(type === 'steps' ? '.ix-step-btn' : '.ix-option')
+          );
+          var nextBtn = el.querySelector('.ix-next');
+          var activeIdx = 0;
+
+          function setIndex(idx, emit) {
+            var nextIdx = Math.max(0, Math.min(panes.length - 1, idx));
+            activeIdx = nextIdx;
+            var paneId = panes[nextIdx].getAttribute('data-pane') || String(nextIdx);
+            el.setAttribute('data-state', paneId);
+
+            panes.forEach(function (pane, pIdx) {
+              var isAct = pIdx === nextIdx;
+              pane.classList.toggle('is-active', isAct);
+              pane.setAttribute('aria-hidden', isAct ? 'false' : 'true');
+            });
+
+            buttons.forEach(function (btn, bIdx) {
+              var target = btn.getAttribute('data-target');
+              var matchIdx = target ? panes.findIndex(function (p) { return p.getAttribute('data-pane') === target; }) : bIdx;
+              var isAct = matchIdx === nextIdx;
+              if (type === 'steps') {
+                if (isAct) {
+                  btn.setAttribute('aria-current', 'step');
+                  btn.classList.remove('is-done');
+                } else {
+                  btn.removeAttribute('aria-current');
+                  btn.classList.toggle('is-done', matchIdx < nextIdx);
+                }
+              } else {
+                btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+              }
+            });
+
+            if (nextBtn) {
+              nextBtn.disabled = nextIdx >= panes.length - 1;
+            }
+
+            if (emit) {
+              el.dispatchEvent(new CustomEvent('ix:change', {
+                bubbles: true,
+                detail: { state: paneId, index: nextIdx }
+              }));
+              updateNavDisabled();
+            }
+          }
+
+          buttons.forEach(function (btn, bIdx) {
+            btn.addEventListener('click', function () {
+              var target = btn.getAttribute('data-target');
+              var targetIdx = target ? panes.findIndex(function (p) { return p.getAttribute('data-pane') === target; }) : bIdx;
+              if (targetIdx >= 0) setIndex(targetIdx, true);
+            });
+          });
+
+          if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+              if (activeIdx < panes.length - 1) setIndex(activeIdx + 1, true);
+            });
+          }
+
+          el.setAttribute('data-ready', '');
+          setIndex(0, false);
+
+          var ctrl = {
+            el: el,
+            type: type,
+            advanceKeys: advanceKeys,
+            length: panes.length,
+            get index() { return activeIdx; },
+            setIndex: setIndex
+          };
+          slideIxMap[slideIdx].push(ctrl);
+          return ctrl;
+        }
+
+        slides.forEach(function (slide, idx) {
+          var ixEls = slide.querySelectorAll('[data-ix="toggle"], [data-ix="steps"]');
+          for (var j = 0; j < ixEls.length; j++) {
+            setupInteractive(ixEls[j], idx);
+          }
+        });
+
+        function getKeyIx(slideIdx) {
+          var list = slideIxMap[slideIdx] || [];
+          for (var j = 0; j < list.length; j++) {
+            if (list[j].advanceKeys) return list[j];
+          }
+          return null;
+        }
+
+        /* 建構講者備忘錄面板結構 */
+        var notesTitleEl, notesTimeRowEl, notesDoneBarEl, notesNowBarEl, notesBodyEl, notesFootEl;
+        if (notesPanel) {
+          notesPanel.innerHTML =
+            '<div class="notes-head">' +
+              '<div class="notes-title"></div>' +
+              '<button class="deck-btn notes-close" type="button" aria-label="關閉講者備忘錄" title="關閉講者備忘錄（Esc）">' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<div class="notes-timing">' +
+              '<div class="notes-time-row"></div>' +
+              '<div class="notes-timeline" aria-hidden="true">' +
+                '<span class="notes-timeline-done"></span>' +
+                '<span class="notes-timeline-now"></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="notes-body"></div>' +
+            '<div class="notes-foot"></div>';
+
+          notesTitleEl = notesPanel.querySelector('.notes-title');
+          notesTimeRowEl = notesPanel.querySelector('.notes-time-row');
+          notesDoneBarEl = notesPanel.querySelector('.notes-timeline-done');
+          notesNowBarEl = notesPanel.querySelector('.notes-timeline-now');
+          notesBodyEl = notesPanel.querySelector('.notes-body');
+          notesFootEl = notesPanel.querySelector('.notes-foot');
+
+          var closeBtn = notesPanel.querySelector('.notes-close');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function () { toggleNotes(false); });
+          }
+        }
+
+        function renderNotes(idx) {
+          if (!notesPanel) return;
+          var sec = slideSeconds[idx];
+          var start = cumulativeStart[idx];
+          var end = start + sec;
+
+          notesTitleEl.textContent = '第 ' + (idx + 1) + ' / ' + total + ' 頁 · ' + slideTitle(idx);
+
+          var timeHtml =
+            '<span>本頁 ' + fmtTime(sec) + '</span>' +
+            '<span aria-hidden="true">｜</span>' +
+            '<span>時段 ' + fmtTime(start) + ' → ' + fmtTime(end) + '</span>' +
+            '<span aria-hidden="true">｜</span>' +
+            '<span>全場 ' + fmtTime(targetSeconds) + '</span>';
+
+          if (targetSeconds > 0 && Math.abs(totalPlanned - targetSeconds) / targetSeconds > 0.05) {
+            var diff = totalPlanned - targetSeconds;
+            timeHtml +=
+              '<span class="notes-time-warn">各頁合計 ' + fmtTime(totalPlanned) +
+              '，比目標' + (diff > 0 ? '多 ' : '少 ') + fmtTime(diff) + '</span>';
+          }
+          notesTimeRowEl.innerHTML = timeHtml;
+
+          var denom = Math.max(totalPlanned, targetSeconds, 1);
+          notesDoneBarEl.style.width = ((start / denom) * 100) + '%';
+          notesNowBarEl.style.left = ((start / denom) * 100) + '%';
+          notesNowBarEl.style.width = ((sec / denom) * 100) + '%';
+
+          var srcNotes = slides[idx].querySelector('.notes');
+          if (srcNotes && srcNotes.innerHTML.trim()) {
+            notesBodyEl.innerHTML = srcNotes.innerHTML;
+          } else {
+            notesBodyEl.innerHTML = '<p class="notes-empty">（本頁無講者備忘錄）</p>';
+          }
+          notesBodyEl.scrollTop = 0;
+
+          if (idx + 1 < total) {
+            notesFootEl.textContent = '下一頁：' + slideTitle(idx + 1);
+          } else {
+            notesFootEl.textContent = '下一頁：已到最後一頁';
+          }
+        }
+
+        function updateNavDisabled() {
+          var keyIx = getKeyIx(current);
+          if (btnPrev) {
+            btnPrev.disabled = (current <= 0) && (!keyIx || keyIx.index <= 0);
+          }
+          if (btnNext) {
+            btnNext.disabled = (current >= total - 1) && (!keyIx || keyIx.index >= keyIx.length - 1);
+          }
+        }
+
+        function syncHash(num) {
+          var h = '#' + num;
+          if (window.location.hash === h) return;
+          try {
+            window.history.replaceState(null, '', h);
+          } catch (_) {
+            try { window.location.hash = h; } catch (__) {}
+          }
+        }
+
+        function goTo(targetIdx, opts) {
+          opts = opts || {};
+          var clamped = Math.max(0, Math.min(total - 1, Math.floor(Number(targetIdx) || 0)));
+          var from = current;
+          var isInit = from < 0;
+
+          if (!isInit && clamped === from) {
+            if (opts.ixReset === 'first') {
+              slideIxMap[clamped].forEach(function (c) { c.setIndex(0, false); });
+              updateNavDisabled();
+            }
+            if (opts.syncHash !== false) {
+              syncHash(current + 1);
+            }
+            return;
+          }
+
+          var direction = typeof opts.direction === 'number'
+            ? opts.direction
+            : (isInit ? 0 : (clamped > from ? 1 : -1));
+
+          if (direction > 0) {
+            deck.setAttribute('data-dir', 'next');
+          } else if (direction < 0) {
+            deck.setAttribute('data-dir', 'prev');
+          } else {
+            deck.removeAttribute('data-dir');
+          }
+
+          current = clamped;
+
+          slides.forEach(function (slide, idx) {
+            var isAct = idx === current;
+            slide.classList.toggle('is-active', isAct);
+            if (isAct) {
+              slide.removeAttribute('aria-hidden');
+              slide.removeAttribute('inert');
+              slide.inert = false;
+            } else {
+              slide.setAttribute('aria-hidden', 'true');
+              slide.setAttribute('inert', '');
+              slide.inert = true;
+            }
+          });
+
+          var resetToLast = opts.ixReset === 'last';
+          slideIxMap[current].forEach(function (ctrl) {
+            ctrl.setIndex(resetToLast ? ctrl.length - 1 : 0, false);
+          });
+
+          if (progressBar) {
+            progressBar.style.width = (((current + 1) / total) * 100) + '%';
+          }
+          if (counterEl) {
+            counterEl.textContent = (current + 1) + ' / ' + total;
+          }
+          if (liveEl && !isInit) {
+            liveEl.textContent = '第 ' + (current + 1) + ' 頁：' + slideTitle(current);
+          }
+
+          renderNotes(current);
+          updateNavDisabled();
+
+          if (opts.syncHash !== false) {
+            syncHash(current + 1);
+          }
+
+          if (!isInit && reflowQuery.matches) {
+            window.scrollTo(0, 0);
+          }
+
+          if (!isInit) {
+            document.dispatchEvent(new CustomEvent('deck:change', {
+              detail: {
+                index: current,
+                from: from,
+                direction: direction,
+                slide: slides[current]
+              }
+            }));
+          }
+        }
+
+        function next() {
+          var keyIx = getKeyIx(current);
+          if (keyIx && keyIx.index < keyIx.length - 1) {
+            keyIx.setIndex(keyIx.index + 1, true);
+            return;
+          }
+          if (current < total - 1) {
+            goTo(current + 1, { direction: 1, ixReset: 'first' });
+          }
+        }
+
+        function prev() {
+          var keyIx = getKeyIx(current);
+          if (keyIx && keyIx.index > 0) {
+            keyIx.setIndex(keyIx.index - 1, true);
+            return;
+          }
+          if (current > 0) {
+            goTo(current - 1, { direction: -1, ixReset: 'last' });
+          }
+        }
+
+        function toggleNotes(force) {
+          var nextState = typeof force === 'boolean' ? force : !isNotesOpen;
+          isNotesOpen = nextState;
+          deck.classList.toggle('is-notes-open', isNotesOpen);
+          document.documentElement.classList.toggle('is-notes-open', isNotesOpen);
+          if (btnNotes) {
+            btnNotes.setAttribute('aria-pressed', isNotesOpen ? 'true' : 'false');
+          }
+          if (isNotesOpen) {
+            renderNotes(current);
+          }
+        }
+
+        /* 全螢幕與閒置隱藏游標／操控列 */
+        var canFullscreen = Boolean(document.fullscreenEnabled);
+        if (btnFs && !canFullscreen) {
+          btnFs.hidden = true;
+        }
+
+        function clearIdle() {
+          if (idleTimer) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+          deck.classList.remove('is-idle');
+        }
+
+        function bumpIdle() {
+          clearIdle();
+          if (!document.fullscreenElement || touchQuery.matches) return;
+          idleTimer = setTimeout(function () {
+            if (document.fullscreenElement && !touchQuery.matches) {
+              deck.classList.add('is-idle');
+            }
+          }, 2500);
+        }
+
+        function toggleFullscreen() {
+          if (!canFullscreen) return;
+          try {
+            var p = document.fullscreenElement
+              ? document.exitFullscreen()
+              : deck.requestFullscreen();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {});
+            }
+          } catch (_) {}
+        }
+
+        document.addEventListener('fullscreenchange', function () {
+          var isFs = Boolean(document.fullscreenElement);
+          deck.classList.toggle('is-fullscreen', isFs);
+          document.documentElement.classList.toggle('is-fullscreen', isFs);
+          if (btnFs) {
+            btnFs.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+            btnFs.setAttribute('aria-label', isFs ? '退出全螢幕' : '全螢幕');
+          }
+          if (isFs) {
+            bumpIdle();
+          } else {
+            clearIdle();
+          }
+        });
+
+        ['pointermove', 'pointerdown', 'keydown'].forEach(function (evName) {
+          document.addEventListener(evName, function () {
+            if (document.fullscreenElement) bumpIdle();
+          }, { passive: true });
+        });
+
+        /* 操控列按鈕點擊 */
+        if (btnPrev) btnPrev.addEventListener('click', prev);
+        if (btnNext) btnNext.addEventListener('click', next);
+        if (btnNotes) btnNotes.addEventListener('click', function () { toggleNotes(); });
+        if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+
+        /* 追蹤焦點來源（鍵盤 Tab vs 滑鼠／觸控點擊），確保點完按鈕按 Space 仍能翻頁 */
+        var lastInputWasKey = false;
+        var focusFromKeyboard = false;
+        document.addEventListener('pointerdown', function () {
+          lastInputWasKey = false;
+          focusFromKeyboard = false;
+        }, true);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Tab') lastInputWasKey = true;
+        }, true);
+        document.addEventListener('focusin', function () {
+          focusFromKeyboard = lastInputWasKey;
+        }, true);
+
+        /* 鍵盤快捷鍵 */
+        document.addEventListener('keydown', function (e) {
+          if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+          var active = document.activeElement;
+          if (active && active.matches && active.matches('input, textarea, select, [contenteditable], [contenteditable="true"]')) {
+            return;
+          }
+
+          var key = e.key;
+          var code = e.code;
+
+          if (code === 'Space' || key === ' ') {
+            var isKeyFocusedBtn = focusFromKeyboard && active && active.matches &&
+              active.matches('button, a[href], [role="button"]') &&
+              active.matches(':focus-visible');
+            if (isKeyFocusedBtn) return;
+            e.preventDefault();
+            if (e.shiftKey) prev(); else next();
+            return;
+          }
+
+          if (key === 'ArrowRight' || key === 'PageDown') {
+            e.preventDefault();
+            next();
+          } else if (key === 'ArrowLeft' || key === 'PageUp') {
+            e.preventDefault();
+            prev();
+          } else if (key === 'ArrowDown' && !reflowQuery.matches) {
+            e.preventDefault();
+            next();
+          } else if (key === 'ArrowUp' && !reflowQuery.matches) {
+            e.preventDefault();
+            prev();
+          } else if (key === 'Home') {
+            e.preventDefault();
+            goTo(0, { direction: 0, ixReset: 'first' });
+          } else if (key === 'End') {
+            e.preventDefault();
+            goTo(total - 1, { direction: 0, ixReset: 'first' });
+          } else if (key === 'n' || key === 'N') {
+            e.preventDefault();
+            toggleNotes();
+          } else if (key === 'f' || key === 'F') {
+            if (!canFullscreen) return;
+            e.preventDefault();
+            toggleFullscreen();
+          } else if (key === 'Escape' && isNotesOpen) {
+            e.preventDefault();
+            toggleNotes(false);
+          }
+        });
+
+        /* 觸控左右滑動翻頁 */
+        var swipeId = null;
+        var swipeX = 0;
+        var swipeY = 0;
+        if (viewport) {
+          viewport.addEventListener('pointerdown', function (e) {
+            if ((e.pointerType !== 'touch' && e.pointerType !== 'pen') || !e.isPrimary) {
+              swipeId = null;
+              return;
+            }
+            swipeId = e.pointerId;
+            swipeX = e.clientX;
+            swipeY = e.clientY;
+          }, { passive: true });
+
+          viewport.addEventListener('pointerup', function (e) {
+            if (swipeId === null || e.pointerId !== swipeId) return;
+            var dx = e.clientX - swipeX;
+            var dy = e.clientY - swipeY;
+            swipeId = null;
+            if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+              if (dx < 0) next(); else prev();
+            }
+          }, { passive: true });
+
+          viewport.addEventListener('pointercancel', function () {
+            swipeId = null;
+          }, { passive: true });
+        }
+
+        /* Hash 導覽與同步 */
+        function parseHash() {
+          var m = /^#(\d+)$/.exec(window.location.hash || '');
+          if (!m) return null;
+          return Math.max(0, Math.min(total - 1, parseInt(m[1], 10) - 1));
+        }
+
+        /* 全螢幕當下直接列印，瀏覽器只會印出可見的那一頁。
+           Ctrl／Cmd+P 先等退出全螢幕完成，再呼叫列印。 */
+        document.addEventListener('keydown', function (e) {
+          if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+          if (e.key !== 'p' && e.key !== 'P') return;
+          if (!document.fullscreenElement || !document.exitFullscreen) return;
+          e.preventDefault();
+          e.stopPropagation();
+          var start = function () {
+            try { window.print(); } catch (_) {}
+          };
+          try {
+            var p = document.exitFullscreen();
+            if (p && typeof p.then === 'function') p.then(start, start);
+            else setTimeout(start, 50);
+          } catch (_) {
+            start();
+          }
+        }, true);
+
+        window.addEventListener('beforeprint', function () {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            try {
+              var p = document.exitFullscreen();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+            } catch (_) {}
+          }
+        });
+
+        window.addEventListener('hashchange', function () {
+          var idx = parseHash();
+          if (idx !== null) {
+            goTo(idx, { direction: 0, ixReset: 'first', syncHash: true });
+          }
+        });
+
+        /* 啟動引擎 */
+        deck.setAttribute('data-ready', '');
+        var initialIdx = parseHash();
+        if (initialIdx !== null) {
+          goTo(initialIdx, { direction: 0, ixReset: 'first', syncHash: true });
+        } else {
+          goTo(0, { direction: 0, ixReset: 'first', syncHash: false });
+        }
+
+        /* 對外 API */
+        window.Deck = Object.freeze({
+          go: function (n) { goTo(n, { ixReset: 'first' }); },
+          next: next,
+          prev: prev,
+          toggleNotes: toggleNotes,
+          toggleFullscreen: toggleFullscreen,
+          get index() { return current; },
+          get total() { return total; }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

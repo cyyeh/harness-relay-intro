@@ -1,0 +1,8 @@
+# Render 靜態網站設定：只發布 4 個簡報網頁，不含 specs/ 等內部文件
+services:
+  - type: web
+    name: harness-relay-intro
+    runtime: static
+    buildCommand: mkdir -p public && cp index.html 5min.html 15min.html 15min-no-notes.html public/
+    staticPublishPath: ./public
+    pullRequestPreviewsEnabled: false
