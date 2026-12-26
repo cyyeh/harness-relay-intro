@@ -1,8 +1,8 @@
-# Render 靜態網站設定：只發布 15 分鐘免講稿瀏覽版，根網址直接開啟它
+# Render 靜態網站設定：只發布 15 分鐘免講稿瀏覽版（中英雙語），根網址直接開啟它；先清空 public/ 以免留下舊頁
 services:
   - type: web
     name: harness-relay-intro
     runtime: static
-    buildCommand: mkdir -p public && cp 15min-no-notes.html public/index.html && cp 15min-no-notes.html public/15min-no-notes.html
+    buildCommand: rm -rf public && mkdir -p public && cp 15min-no-notes.html public/index.html && cp 15min-no-notes.html public/15min-no-notes.html
     staticPublishPath: ./public
     pullRequestPreviewsEnabled: false
