@@ -1731,6 +1731,10 @@
     .next-text{display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2); min-width:0}
     .s-next15 .stamps li{width:calc(var(--sp-5) * 1.55); font-size:var(--fs-body)}
     .end-note{font-size:var(--fs-small); color:var(--c-ink-2); line-height:1.45}
+    .next-links{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); max-width:100%}
+    .howto-link{display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:44px; padding:var(--sp-1) var(--sp-2); border:var(--sw-2) solid var(--c-ink); border-radius:var(--r-card); background:var(--c-blue-tint); box-shadow:var(--offset) var(--offset) 0 var(--c-line); color:var(--c-ink); text-decoration:none; line-height:1.3}
+    .howto-k{font-size:var(--fs-meta); font-weight:700; color:var(--c-ink-2); letter-spacing:.04em}
+    .howto-t{font-size:var(--fs-small); font-weight:700; color:var(--c-blue-ink); text-decoration:underline; text-decoration-thickness:var(--sw-3); text-underline-offset:.18em; white-space:nowrap}
 
     /* ---------- 15min 閱讀模式（手機直式／橫式） ---------- */
     @media screen and (max-width: 640px), screen and (max-height: 400px){
@@ -3461,11 +3465,17 @@
                 </svg>
               </div>
               <div class="next-text">
+                <div class="next-links">
                 <ul class="stamps" aria-label="回顧：分工、動手、把關" data-en-aria-label="Recap: team up, hands on, sign off">
                   <li class="t-orange" style="--rot:-6deg"><span class="i18n-zh">分工</span><span class="i18n-en">Team up</span></li>
                   <li class="t-blue" style="--rot:3deg"><span class="i18n-zh">動手</span><span class="i18n-en">Hands on</span></li>
                   <li class="t-sage" style="--rot:-2deg"><span class="i18n-zh">把關</span><span class="i18n-en">Sign off</span></li>
                 </ul>
+                <a class="howto-link" href="howto.html" aria-label="想自己動手？開啟詳細使用教學" data-en-aria-label="Ready to try it? Open the how-to guide">
+                  <span class="howto-k"><span class="i18n-zh">想自己動手？</span><span class="i18n-en">Ready to try it?</span></span>
+                  <span class="howto-t"><span class="i18n-zh">詳細使用教學 →</span><span class="i18n-en">How-to guide →</span></span>
+                </a>
+                </div>
                 <a class="url-bar i18n-zh" href="https://harnessrelay.app/zh-TW/" target="_blank" rel="noopener" aria-label="Harness Relay 官網：harnessrelay.app/zh-TW">
                   <span class="url-top" aria-hidden="true"><span class="pv-dots"><i></i><i></i><i></i></span><span class="url-hint">官網</span></span>
                   <span class="url"><span>harnessrelay.app/</span><span>zh-TW</span></span>

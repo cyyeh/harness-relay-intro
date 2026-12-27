@@ -1,8 +1,11 @@
-# Render 靜態網站設定：只發布 15 分鐘免講稿瀏覽版（中英雙語），根網址直接開啟它；先清空 public/ 以免留下舊頁
+# Render 靜態網站設定：線上發布 3 頁（皆中英雙語、單檔自包含）。
+# 根網址是網站首頁 home.html（發布成 index.html），介紹兩份投影片並說明何時看哪一份；
+# /15min-no-notes.html 是 15 分鐘介紹，/howto.html 是詳細使用教學。先清空 public/ 以免留下舊頁。
+# 不發布 assets/（截圖已內嵌在 howto.html）、assets/howto/_review/、5min.html、15min.html、專案的 index.html。
 services:
   - type: web
     name: harness-relay-intro
     runtime: static
-    buildCommand: rm -rf public && mkdir -p public && cp 15min-no-notes.html public/index.html && cp 15min-no-notes.html public/15min-no-notes.html
+    buildCommand: rm -rf public && mkdir -p public && cp home.html public/index.html && cp 15min-no-notes.html public/15min-no-notes.html && cp howto.html public/howto.html
     staticPublishPath: ./public
     pullRequestPreviewsEnabled: false
