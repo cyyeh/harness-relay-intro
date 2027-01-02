@@ -1736,6 +1736,145 @@
     .howto-k{font-size:var(--fs-meta); font-weight:700; color:var(--c-ink-2); letter-spacing:.04em}
     .howto-t{font-size:var(--fs-small); font-weight:700; color:var(--c-blue-ink); text-decoration:underline; text-decoration-thickness:var(--sw-3); text-underline-offset:.18em; white-space:nowrap}
 
+    /* ---------- 開場 A／B（2027-01 新增，新第 1–2 頁）：AI 成熟度五階樓梯 ---------- */
+    /* 五格由左到右一階比一階高（--rise）；第 1 頁可點選，第 2 頁 Level 1–3 轉灰、4–5 放大並換成 Harness Relay 的做法 */
+    .s-level .slide-head, .s-leap .slide-head{gap:calc(var(--sp-1) * .6)}
+    .s-level .slide-body{justify-content:flex-end; gap:var(--sp-1)}
+    .ladder{
+      --rise:calc(var(--u) * 1);
+      list-style:none; margin:0; padding:0; flex:1 1 auto; min-height:0;
+      display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); grid-template-rows:minmax(0,1fr);
+      column-gap:var(--sp-1); align-items:stretch;
+    }
+    .ladder > li{display:flex; min-width:0; min-height:0; grid-row:1}
+    .ladder > .lv1{grid-column:1; padding-top:calc(var(--rise) * 4)}
+    .ladder > .lv2{grid-column:2; padding-top:calc(var(--rise) * 3)}
+    .ladder > .lv3{grid-column:3; padding-top:calc(var(--rise) * 2)}
+    .ladder > .lv4{grid-column:4; padding-top:var(--rise)}
+    .ladder > .lv5{grid-column:5}
+    .rung{
+      position:relative; flex:1 1 auto; min-width:0; margin:0;
+      display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--sp-1) * .4);
+      padding:var(--sp-1) calc(var(--sp-2) * .8) var(--sp-1);
+      background:var(--c-paper-2); color:var(--c-ink); text-align:left; font:inherit;
+      border:var(--sw-1) solid var(--c-ink); border-radius:var(--r-card);
+      box-shadow:var(--offset) var(--offset) 0 var(--tone, var(--c-line));
+    }
+    button.rung{
+      -webkit-appearance:none; appearance:none; cursor:pointer;
+      transition:background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+    }
+    button.rung:hover{transform:translateY(calc(var(--sw-1) * -1.5))}
+    button.rung[aria-pressed="true"]{background:var(--tone, var(--c-orange-tint))}
+    .t-dust > .rung{--tone:var(--c-dust)}
+    .rung-lv{font-size:var(--fs-small); font-weight:700; line-height:1.3; letter-spacing:.04em; color:var(--c-orange-ink); font-variant-numeric:tabular-nums}
+    .rung-name{font-size:calc(var(--u) * 2.5); font-weight:700; line-height:1.2; color:var(--c-ink)}
+    .rung-off{font-size:var(--fs-meta); line-height:1.35; color:var(--c-ink-2)}
+    .rung-scene{font-size:var(--fs-small); line-height:1.4; color:var(--c-ink); margin-top:calc(var(--sp-1) * .15); overflow-wrap:anywhere}
+    .rung-pin{
+      display:none; position:absolute; right:calc(var(--sp-1) * -.6); top:calc(var(--sp-1) * -1.4); z-index:1;
+      padding:.06em .5em; background:var(--c-ink); color:var(--c-paper); border-radius:var(--r-1);
+      font-size:var(--fs-meta); font-weight:700; line-height:1.35; white-space:nowrap; transform:rotate(4deg);
+    }
+    button.rung[aria-pressed="true"] .rung-pin{display:block; animation:stamp-in .26s var(--ease) both}
+    .s-level.is-active .ladder > li{animation:ix-rise .4s var(--ease) both; animation-delay:calc(var(--d, 0) * 110ms)}
+    .ladder > .lv2{--d:1} .ladder > .lv3{--d:2} .ladder > .lv4{--d:3} .ladder > .lv5{--d:4}
+    /* 下方：回饋（選了哪一層）＋出處 */
+    .lv-foot{flex:0 0 auto}
+    .lv-fb{display:flex; flex-direction:column; gap:calc(var(--sp-1) * .4); min-width:0; min-height:calc(var(--fs-body) * 1.35 + var(--fs-small) * 1.4 + var(--sp-1) * .4)}
+    .lv-quote{font-size:var(--fs-small); line-height:1.4; color:var(--c-ink-2)}
+    .lv-hint{font-size:var(--fs-body); font-weight:700; line-height:1.35; color:var(--c-ink)}
+    .lv-fb [data-fb]{display:none}
+    .s-level:not([data-picked]) .lv-fb [data-fb="none"],
+    .s-level[data-picked="1"] .lv-fb [data-fb~="1"],
+    .s-level[data-picked="2"] .lv-fb [data-fb~="2"],
+    .s-level[data-picked="3"] .lv-fb [data-fb~="3"],
+    .s-level[data-picked="4"] .lv-fb [data-fb~="4"],
+    .s-level[data-picked="5"] .lv-fb [data-fb~="5"]{display:inline}
+    .s-level:not([data-picked]) .lv-quote{display:none}
+    .s-level .slide-head{position:relative}
+    .lv-ask{font-size:var(--fs-small); font-weight:700; line-height:1.35; color:var(--c-ink); max-width:60%}
+    .lv-src{position:absolute; right:0; bottom:0; max-width:36%; font-size:var(--fs-meta); line-height:1.45; color:var(--c-ink-2); text-align:right}
+    .lv-src a{color:var(--c-blue-ink); text-decoration:underline; text-decoration-thickness:var(--sw-3); text-underline-offset:.15em}
+
+    /* 開場 B：翻頁揭曉 */
+    .s-leap .lead{max-width:none}
+    .s-leap .slide-body{justify-content:flex-end}
+    .ladder.is-leap{--rise:calc(var(--u) * 2.6); grid-template-columns:repeat(3, minmax(0,.56fr)) repeat(2, minmax(0,1.6fr))}
+    .is-leap .rung{gap:calc(var(--sp-1) * .4)}
+    .is-leap .rung.is-past{background:var(--c-dust); border-color:var(--c-dust-line); box-shadow:none; padding:var(--sp-1)}
+    .is-leap .rung.is-past .rung-lv{color:var(--c-ink-2)}
+    .is-leap .rung.is-past .rung-name{font-size:var(--fs-small); color:var(--c-ink-2)}
+    .is-leap .rung.is-skip{background:transparent; border-style:dashed}
+    .rung-skip{font-size:var(--fs-meta); line-height:1.3; color:var(--c-ink-2); margin-top:auto}
+    .is-leap .rung.is-up{padding:var(--sp-1) var(--sp-3) var(--sp-2) var(--sp-2)}
+    .rung-lvname{font-weight:700}
+    .rung-feat{font-size:var(--fs-h2); font-weight:700; line-height:1.15; color:var(--c-ink)}
+    .rung-feat::before{content:""; display:inline-block; width:.42em; height:.42em; margin-right:.3em; border-radius:50%; background:var(--tone-strong, var(--c-orange)); vertical-align:.12em}
+    .is-up .rung-scene{font-size:var(--fs-small); line-height:1.45; margin-top:0}
+    .rung-you{font-size:var(--fs-small); line-height:1.4; color:var(--c-ink); margin-top:auto; padding-top:calc(var(--sp-1) * .6); border-top:var(--sw-3) dashed var(--c-dust-line); align-self:stretch}
+    .rung-you b{color:var(--c-orange-ink)}
+    /* 第 1 頁選過的層級，在本頁標「你剛選的」 */
+    .deck[data-picked="1"] .is-leap [data-echo="1"], .deck[data-picked="2"] .is-leap [data-echo="2"],
+    .deck[data-picked="3"] .is-leap [data-echo="3"], .deck[data-picked="4"] .is-leap [data-echo="4"],
+    .deck[data-picked="5"] .is-leap [data-echo="5"]{display:block}
+    .is-leap .rung-pin{top:calc(var(--sp-1) * -1.8); right:auto; left:calc(var(--sp-1) * -.4); transform:rotate(-4deg)}
+    /* 跨越弧線：疊在 Level 2～4 上方 */
+    .leap-arc{grid-column:2 / 5; grid-row:1; align-self:start; position:relative; z-index:2; height:calc(var(--rise) * 3); pointer-events:none}
+    .leap-arc svg{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible}
+    .leap-banner{display:none}
+    .leap-label{
+      position:absolute; left:21.5%; top:calc(var(--rise) * 1.05);
+      padding:0 .4em; background:var(--c-paper); font-size:var(--fs-small); font-weight:700; line-height:1.3; color:var(--c-orange-ink); white-space:nowrap;
+    }
+    .s-leap.is-active .lv4, .s-leap.is-active .lv5{animation:ix-pop .45s var(--ease) both; animation-delay:.25s}
+    .s-leap.is-active .lv5{animation-delay:.4s}
+    .s-leap.is-active .leap-arc{animation:ix-rise .4s var(--ease) .1s both}
+    .leap-foot{display:flex; align-items:center; gap:var(--sp-1); margin:0; flex:0 0 auto}
+    .leap-foot .ico{width:calc(var(--sp-3) * 1.3)}
+    .leap-foot b{color:var(--c-ink)}
+    @media screen and (max-width: 640px), screen and (max-height: 400px){
+      /* 開場 A／B 手機：樓梯改成由上往下的清單，每階往右縮排一點 */
+      .ladder, .ladder.is-leap{grid-template-columns:1fr; grid-template-rows:none; row-gap:var(--sp-2); flex:0 0 auto}
+      .ladder > li{grid-column:1 !important; grid-row:auto; padding-top:0 !important}
+      .ladder > .lv2{margin-left:6px} .ladder > .lv3{margin-left:12px} .ladder > .lv4{margin-left:18px} .ladder > .lv5{margin-left:24px}
+      .rung{padding:8px 12px 10px}
+      .rung-name{font-size:var(--fs-body)}
+      .rung-pin, .is-leap .rung-pin{top:-10px; right:8px; left:auto}
+      .lv-src{position:static; order:3; max-width:none; text-align:left; margin-top:2px}
+      .lv-ask{max-width:none}
+      .is-leap .rung.is-past{flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding:6px 12px}
+      .is-leap .rung.is-past .rung-name{font-size:var(--fs-small)}
+      .rung-skip{margin:0 0 0 auto}
+      .is-leap .rung.is-up{padding:10px 14px 12px}
+      .rung-feat{font-size:var(--fs-h2)}
+      .leap-arc{grid-column:1; height:auto; position:static; margin-left:12px}
+      .leap-arc svg, .leap-label{display:none}
+      .leap-banner{display:block; font-size:var(--fs-small); font-weight:700; line-height:1.4; color:var(--c-orange-ink); text-align:center}
+      .leap-foot{align-items:flex-start}
+      .leap-foot .ico{width:34px}
+    }
+    @media print{
+      .s-level .ladder > li, .s-leap .lv4, .s-leap .lv5, .s-leap .leap-arc{animation:none !important}
+      .lv-fb [data-fb]{display:none !important}
+      .lv-fb .lv-quote{display:none !important}
+      .lv-fb [data-fb="print"]{display:inline !important}
+      .rung-pin{display:none !important}
+      button.rung[aria-pressed="true"]{background:var(--c-paper-2) !important}
+    }
+    /* ---------- 2027-01 既有頁小補充：新第 13 頁多一點（間距收一級）、新第 16 頁第 2 關副標、新第 17 頁便利貼補充行 ---------- */
+    .s-mobile .points.has-ico{gap:var(--sp-2)}
+    /* 新第 6 頁「成品」列多一行（Office 檔），其他四列上下留白收一點，整張表才放得下 */
+    @media print, screen and (min-width: 641px) and (min-height: 401px){
+      .s-diff .diff-row:not(.diff-headrow) > span{padding-block:calc(var(--sp-1) * .9)}
+      html[data-lang="en"] .s-diff .diff-row:not(.diff-headrow) > span{padding-block:calc(var(--sp-1) * .6)}
+    }
+    .gate-sub{display:block; font-size:var(--fs-small); line-height:1.35; color:var(--c-ink-2)}
+    .card.qa p.qa-more{font-size:var(--fs-small); line-height:1.4; color:var(--c-ink-2)}
+    @media screen and (max-width: 640px), screen and (max-height: 400px){
+      .gate-cap{flex-wrap:wrap}
+    }
+
     /* ---------- 15min 閱讀模式（手機直式／橫式） ---------- */
     @media screen and (max-width: 640px), screen and (max-height: 400px){
       .chapter{position:static; margin:-10px 0 0}
@@ -1825,19 +1964,19 @@
     html[data-lang="en"] .display, html[data-lang="en"] .title { letter-spacing: 0; }
     html[data-lang="en"] .points { line-height: 1.4; }
     html[data-lang="en"] .points.has-ico { gap: var(--sp-2); }
-    /* 第 3 頁：任務說明讓出空間給切換鈕，結語與確認卡縮一級 */
+    /* 第 5 頁：任務說明讓出空間給切換鈕，結語與確認卡縮一級 */
     html[data-lang="en"] .ix-team .ix-bar { flex-wrap: nowrap; }
     html[data-lang="en"] .ix-team .ix-task { flex: 1 1 auto; min-width: 0; }
     html[data-lang="en"] .ix-team .ix-switch { flex: 0 0 auto; }
     html[data-lang="en"] .ix-team .ix-caption { font-size: var(--fs-body); }
     html[data-lang="en"] .ix-team .ix-pane[data-pane="b"] .confirm { font-size: calc(var(--u) * 1.6); }
-    /* 第 4 頁：五列對照表 */
+    /* 第 6 頁：五列對照表 */
     html[data-lang="en"] .diff-row > span { font-size: calc(var(--u) * 2); padding-block: calc(var(--sp-1) * .8); }
     html[data-lang="en"] .diff-row > .diff-k,
     html[data-lang="en"] .diff-headrow > span { font-size: calc(var(--u) * 1.6); }
-    /* 第 12 頁：抽屜標籤 */
+    /* 第 14 頁：抽屜標籤 */
     html[data-lang="en"] .drawer { font-size: calc(var(--u) * 1.55); }
-    /* 第 17 頁：標題單行、三枚章 */
+    /* 第 19 頁：標題單行、三枚章 */
     html[data-lang="en"] .s-next .title { font-size: calc(var(--u) * 3.6); }
     html[data-lang="en"] .stamps li { font-size: calc(var(--u) * 1.6); line-height: 1.1; text-align: center; padding: 0 .25em; }
     @media screen and (max-width: 640px), screen and (max-height: 400px) {
@@ -1852,7 +1991,7 @@
       html[data-lang="en"] .diff-row > .diff-k, html[data-lang="en"] .diff-headrow > span { font-size: var(--fs-small); }
       html[data-lang="en"] .ix-team .ix-pane[data-pane="b"] .confirm { font-size: var(--fs-small); }
     }
-    /* 第 9 頁：預覽框維持中文版的標題列高度（圈選圈依此定位），泡泡縮小以免蓋到按鈕 */
+    /* 第 11 頁：預覽框維持中文版的標題列高度（圈選圈依此定位），泡泡縮小以免蓋到按鈕 */
     html[data-lang="en"] .pv-ask { max-width: 44%; font-size: calc(var(--u) * 1.55); }
     @media print, screen and (min-width: 641px) and (min-height: 401px) {
       html[data-lang="en"] .pv-title { min-height: calc(var(--u) * 4.4 * 1.3); }
@@ -1860,14 +1999,14 @@
     @media screen and (max-width: 640px), screen and (max-height: 400px) {
       html[data-lang="en"] .pv-ask { max-width: none; font-size: var(--fs-small); }
     }
-    /* 第 7 頁確認卡、第 8 頁「Sample」小字、第 9 頁手機泡泡空間 */
+    /* 第 9 頁確認卡、第 10 頁「Sample」小字、第 11 頁手機泡泡空間 */
     html[data-lang="en"] .s-meeting .confirm { font-size: calc(var(--u) * 1.5); }
     html[data-lang="en"] .illus-tag { white-space: nowrap; }
     @media screen and (max-width: 640px), screen and (max-height: 400px) {
       html[data-lang="en"] .s-meeting .confirm { font-size: var(--fs-small); }
       html[data-lang="en"] .pv-page { padding-bottom: 96px; }
     }
-    /* 第 8、11 頁：文字欄稍加寬，替較寬的系統字型（如 macOS 的 SF）留餘裕 */
+    /* 第 10、13 頁：文字欄稍加寬，替較寬的系統字型（如 macOS 的 SF）留餘裕 */
     @media print, screen and (min-width: 641px) and (min-height: 401px) {
       html[data-lang="en"] .s-research .slide-body { grid-template-columns: minmax(0, 51fr) minmax(0, 49fr); }
       html[data-lang="en"] .s-mobile .slide-body { grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); }
@@ -2494,11 +2633,147 @@
       <div class="deck-stage">
         <!-- ==== SLIDES START ==== -->
 
+        <!-- 2027-01-02 更新：最前面新增「開場 A／B」兩頁（約 1 分 30 秒），原 17 頁完整保留。
+             以下原有各頁註解的「15-N」是原頁碼，現在的頁碼是 N＋2；「講完應在」的時間請再加 1:30（全長約 16 分 30 秒）。 -->
+
+        <!-- ============================================================
+             開場 A（新第 1 頁）｜你的 AI 成熟度在哪一層？（50 秒｜講完應在 0:50）【2027-01 新增】★互動：點選五階之一
+             事實依據：天下學習〈你的 AI 成熟度在哪一層？從「會問 AI」到「讓 AI 替你工作」的五階進化〉（天下學習編輯群，2026-07-31 發布、2026-11-17 修改；
+             分級出自台大楊立偉老師）。五階原名與「這一層的人會說」引句照原文；「每週會議待辦」情境為本簡報改寫。
+             講法：請聽眾心裡選一格（或舉手）；自己瀏覽時可直接點選，選擇會帶到下一頁。
+             ============================================================ -->
+        <section class="slide s-level is-active" data-title="開場提問：你的 AI 成熟度在哪一層？" data-en-data-title="Warm-up: What’s your AI level?">
+          <p class="chapter i18n-zh" aria-label="章節：為什麼"><span class="is-on">為什麼</span><span>是什麼</span><span>怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
+          <p class="chapter i18n-en" aria-label="Section: Why"><span class="is-on">Why</span><span>What it is</span><span>How to use it</span><span>Is it safe?</span><span>Q&amp;A and next steps</span></p>
+          <header class="slide-head">
+            <p class="kicker"><span class="i18n-zh"><span class="nw">開場小測驗｜</span><span class="nw">每週開完會，</span><span class="nw">整理待辦時你怎麼做？</span></span><span class="i18n-en">Quick check | After your weekly meeting, how do you sort out the to-dos?</span></p>
+            <p class="lv-src"><span class="i18n-zh">五階模型：台大楊立偉老師｜出處：<a href="https://www.cwlearning.com.tw/posts/career2026073101" target="_blank" rel="noopener">天下學習〈你的 AI 成熟度在哪一層？〉</a>2026-07-31｜會議情境為本簡報改寫</span><span class="i18n-en">Five levels by 楊立偉 (National Taiwan University), via <a href="https://www.cwlearning.com.tw/posts/career2026073101" target="_blank" rel="noopener">天下學習 CommonWealth Learning</a> (Jul 31, 2026) · Examples adapted for this deck</span></p>
+            <h2 class="title"><span class="i18n-zh"><span class="nw">你的 AI 成熟度</span><span class="nw"><span class="hl">在哪一層？</span></span></span><span class="i18n-en">What’s your <span class="hl">AI level?</span></span></h2>
+            <p class="lv-ask"><span class="i18n-zh">點一下最像你平常做法的一格</span><span class="i18n-en">Tap the one most like how you work today</span></p>
+          </header>
+          <div class="slide-body">
+            <ol class="ladder" aria-label="AI 成熟度五階：點選最像你平常做法的一格" data-en-aria-label="Five AI levels: tap the one most like how you work today">
+              <li class="lv1 t-dust">
+                <button class="rung" type="button" data-level="1" aria-pressed="false">
+                  <span class="rung-lv">Level 1</span>
+                  <span class="rung-name"><span class="i18n-zh">問 AI</span><span class="i18n-en">Ask an AI</span></span>
+                  <span class="rung-off"><span class="i18n-zh">個人輔助對話</span><span class="i18n-en">Personal assistant chats</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">會議筆記貼給 ChatGPT 抓重點</span><span class="i18n-en">Paste notes into ChatGPT for the key points</span></span>
+                  <span class="rung-pin" aria-hidden="true"><span class="i18n-zh">你在這</span><span class="i18n-en">You</span></span>
+                </button>
+              </li>
+              <li class="lv2 t-blue">
+                <button class="rung" type="button" data-level="2" aria-pressed="false">
+                  <span class="rung-lv">Level 2</span>
+                  <span class="rung-name"><span class="i18n-zh">用 AI 工具</span><span class="i18n-en">Use AI tools</span></span>
+                  <span class="rung-off"><span class="i18n-zh">效率增強工具</span><span class="i18n-en">Productivity boosters</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">用現成 AI 從逐字稿抓待辦，你核對後更新共用表</span><span class="i18n-en">An AI app pulls the to-dos; you check, then update the sheet</span></span>
+                  <span class="rung-pin" aria-hidden="true"><span class="i18n-zh">你在這</span><span class="i18n-en">You</span></span>
+                </button>
+              </li>
+              <li class="lv3 t-butter">
+                <button class="rung" type="button" data-level="3" aria-pressed="false">
+                  <span class="rung-lv">Level 3</span>
+                  <span class="rung-name"><span class="i18n-zh">自己做工具</span><span class="i18n-en">Build your own</span></span>
+                  <span class="rung-off"><span class="i18n-zh">技術賦權與打造工具</span><span class="i18n-en">Building your own tools</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">自己設計範本：待辦、負責人、期限</span><span class="i18n-en">You design a template: tasks, owners, dates</span></span>
+                  <span class="rung-pin" aria-hidden="true"><span class="i18n-zh">你在這</span><span class="i18n-en">You</span></span>
+                </button>
+              </li>
+              <li class="lv4 t-orange">
+                <button class="rung" type="button" data-level="4" aria-pressed="false">
+                  <span class="rung-lv">Level 4</span>
+                  <span class="rung-name"><span class="i18n-zh">交辦給 AI</span><span class="i18n-en">Hand it off</span></span>
+                  <span class="rung-off"><span class="i18n-zh">管理 Agent 執行任務</span><span class="i18n-en">Managing AI agents</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">AI 每週更新追蹤表，提醒信等你看</span><span class="i18n-en">AI updates the tracker weekly; reminders wait for you</span></span>
+                  <span class="rung-pin" aria-hidden="true"><span class="i18n-zh">你在這</span><span class="i18n-en">You</span></span>
+                </button>
+              </li>
+              <li class="lv5 t-sage">
+                <button class="rung" type="button" data-level="5" aria-pressed="false">
+                  <span class="rung-lv">Level 5</span>
+                  <span class="rung-name"><span class="i18n-zh">人＋AI 團隊</span><span class="i18n-en">People + AI</span></span>
+                  <span class="rung-off"><span class="i18n-zh">人＋Agent 團隊協作</span><span class="i18n-en">People + agent teams</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">多個 AI 分頭整理、核對，同事確認期限，你拍板</span><span class="i18n-en">AIs sort and cross-check, teammates confirm dates, you decide</span></span>
+                  <span class="rung-pin" aria-hidden="true"><span class="i18n-zh">你在這</span><span class="i18n-en">You</span></span>
+                </button>
+              </li>
+            </ol>
+            <div class="lv-foot">
+              <div class="lv-fb" aria-live="polite">
+                <p class="lv-hint">
+                  <span data-fb="print"><span class="i18n-zh">選好了嗎？翻下一頁看揭曉 →</span><span class="i18n-en">Picked one? Turn the page for the reveal →</span></span>
+                  <span data-fb="none"><span class="i18n-zh"><span class="nw">選好了嗎？</span><span class="nw">翻下一頁看揭曉 →</span></span><span class="i18n-en">Picked one? Turn the page for the reveal →</span></span>
+                  <span data-fb="1 2"><span class="i18n-zh"><span class="nw">大多數人都在這裡。</span><span class="nw">下一頁：怎麼直接跨到 Level 4–5 →</span></span><span class="i18n-en">That’s where most people are. Next: jump straight to Level 4–5 →</span></span>
+                  <span data-fb="3"><span class="i18n-zh"><span class="nw">你已經會自己做工具。</span><span class="nw">下一頁：交給 AI 小組去跑 →</span></span><span class="i18n-en">You already build your own tools. Next: hand them to an AI team →</span></span>
+                  <span data-fb="4 5"><span class="i18n-zh"><span class="nw">你已經走在前面。</span><span class="nw">下一頁：讓這件事更省力 →</span></span><span class="i18n-en">You’re ahead of the pack. Next: make it even easier →</span></span>
+                </p>
+                <p class="lv-quote">
+                  <span data-fb="1"><span class="i18n-zh">Level 1 的人會說：「我會叫 AI 查資料、寫文案。」</span><span class="i18n-en">People at Level 1 say: “I ask AI to look things up and write copy.”</span></span>
+                  <span data-fb="2"><span class="i18n-zh">Level 2 的人會說：「我已經把 AI 融進我的日常工作了。」</span><span class="i18n-en">People at Level 2 say: “AI is part of my everyday work now.”</span></span>
+                  <span data-fb="3"><span class="i18n-zh">Level 3 的人會說：「我能根據自己的需求，打造專屬的 AI 工作方式。」</span><span class="i18n-en">People at Level 3 say: “I can build my own way of working with AI.”</span></span>
+                  <span data-fb="4"><span class="i18n-zh">Level 4 的人會說：「我能讓 AI 替我跑完一整條任務，不用我盯著每一步。」</span><span class="i18n-en">People at Level 4 say: “AI runs a whole task for me; I don’t watch every step.”</span></span>
+                  <span data-fb="5"><span class="i18n-zh">Level 5 的人會說：「我在管理一個由人和 AI 一起組成的工作團隊。」</span><span class="i18n-en">People at Level 5 say: “I manage a team made of people and AI.”</span></span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             開場 B（新第 2 頁）｜翻頁揭曉：用 Harness Relay 直接跨到 Level 4–5（40 秒｜講完應在 1:30）【2027-01 新增】
+             事實依據：正式版 2027-01-02 README：自動任務（定時、新信、行事曆或檔案觸發；會送出去的東西在待送出匣等你確認；達成目標自動停）；
+             專案（把大任務拆成幾個對話同時做，共用目標、看板與資料夾，成員互傳訊息交棒，每段完成可先等你審）；
+             首席成員替你寫範本、團隊檢查或自動任務；模糊需求自動對齊引導。新第 12 頁有自動任務、新第 5 頁有 AI 小組示範。
+             用詞：寫「也能開始用 Level 4–5 的方式工作」，不寫「保證升級」——判斷與拍板仍是人。
+             第 1 頁選過的層級會在本頁標出「你剛選的」。
+             ============================================================ -->
+        <section class="slide s-leap" data-title="翻頁揭曉：用 Harness Relay 直接跨到 Level 4–5" data-en-data-title="The reveal: jump to Level 4–5 with Harness Relay">
+          <p class="chapter i18n-zh" aria-label="章節：為什麼"><span class="is-on">為什麼</span><span>是什麼</span><span>怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
+          <p class="chapter i18n-en" aria-label="Section: Why"><span class="is-on">Why</span><span>What it is</span><span>How to use it</span><span>Is it safe?</span><span>Q&amp;A and next steps</span></p>
+          <header class="slide-head">
+            <p class="kicker"><span class="i18n-zh">翻頁揭曉｜用了 Harness Relay 之後</span><span class="i18n-en">The reveal | With Harness Relay</span></p>
+            <h2 class="title"><span class="i18n-zh"><span class="nw">用 Harness Relay，</span><span class="nw"><span class="hl">直接跨到 Level 4–5</span></span></span><span class="i18n-en">With Harness Relay, <span class="hl">jump to Level 4–5</span></span></h2>
+            <p class="lead"><span class="i18n-zh"><span class="nw">不用先自己打造工具，</span><span class="nw">也能開始用 Level 4–5 的方式工作</span></span><span class="i18n-en">No need to build your own tools first: start working the Level 4–5 way today</span></p>
+          </header>
+          <div class="slide-body">
+            <ol class="ladder is-leap" aria-label="五階對照：Level 1 到 3 是你自己來，Level 4 與 5 由 Harness Relay 的自動任務和專案幫你做到" data-en-aria-label="The five levels: at Level 1 to 3 you do it yourself; Harness Relay’s automations and projects get you to Level 4 and 5">
+              <li class="lv1 t-dust"><div class="rung is-past"><span class="rung-lv">Level 1</span><span class="rung-name"><span class="i18n-zh">問 AI</span><span class="i18n-en">Ask an AI</span></span><span class="rung-pin is-echo" data-echo="1"><span class="i18n-zh">你剛選的</span><span class="i18n-en">Your pick</span></span></div></li>
+              <li class="lv2 t-dust"><div class="rung is-past"><span class="rung-lv">Level 2</span><span class="rung-name"><span class="i18n-zh">用 AI 工具</span><span class="i18n-en">Use AI tools</span></span><span class="rung-pin is-echo" data-echo="2"><span class="i18n-zh">你剛選的</span><span class="i18n-en">Your pick</span></span></div></li>
+              <li class="lv3 t-dust"><div class="rung is-past is-skip"><span class="rung-lv">Level 3</span><span class="rung-name"><span class="i18n-zh">自己做工具</span><span class="i18n-en">Build your own</span></span><span class="rung-skip"><span class="i18n-zh">可以先跳過</span><span class="i18n-en">Optional</span></span><span class="rung-pin is-echo" data-echo="3"><span class="i18n-zh">你剛選的</span><span class="i18n-en">Your pick</span></span></div></li>
+              <li class="leap-arc" aria-hidden="true">
+                <svg viewBox="0 0 489 78"><path class="sk accent-line t-orange" style="stroke-dasharray:9 8" d="M49 70C80 0 190-8 250 20"/><path class="sk accent-line t-orange" d="M235 6l15 14-19 4"/></svg>
+                <span class="leap-label"><span class="i18n-zh">一步跨過</span><span class="i18n-en">Leap over</span></span>
+                <span class="leap-banner"><span class="i18n-zh">Harness Relay 幫你一步跨過 Level 3 ↓</span><span class="i18n-en">Harness Relay helps you leap past Level 3 ↓</span></span>
+              </li>
+              <li class="lv4 t-orange">
+                <div class="rung is-up">
+                  <span class="rung-lv">Level 4<span class="rung-lvname"><span class="i18n-zh">｜交辦給 AI</span><span class="i18n-en"> | Hand it off</span></span></span>
+                  <span class="rung-feat"><span class="i18n-zh">自動任務</span><span class="i18n-en">Automations</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">例會後自己比對上週待辦、更新追蹤表</span><span class="i18n-en">After each meeting, it checks the to-dos and updates the tracker</span></span>
+                  <span class="rung-you"><b><span class="i18n-zh">你：</span><span class="i18n-en">You: </span></b><span class="i18n-zh">過目後按確認才寄</span><span class="i18n-en">approve the reminders</span></span>
+                  <span class="rung-pin is-echo" data-echo="4"><span class="i18n-zh">你剛選的</span><span class="i18n-en">Your pick</span></span>
+                </div>
+              </li>
+              <li class="lv5 t-sage">
+                <div class="rung is-up">
+                  <span class="rung-lv">Level 5<span class="rung-lvname"><span class="i18n-zh">｜人＋AI 團隊</span><span class="i18n-en"> | People + AI</span></span></span>
+                  <span class="rung-feat"><span class="i18n-zh">專案</span><span class="i18n-en">Projects</span></span>
+                  <span class="rung-scene"><span class="i18n-zh">AI 分頭整理和核對待辦，同事確認負責人與期限</span><span class="i18n-en">AIs sort and cross-check the to-dos; teammates confirm owners and dates</span></span>
+                  <span class="rung-you"><b><span class="i18n-zh">你：</span><span class="i18n-en">You: </span></b><span class="i18n-zh">決定先做哪件</span><span class="i18n-en">decide what comes first</span></span>
+                  <span class="rung-pin is-echo" data-echo="5"><span class="i18n-zh">你剛選的</span><span class="i18n-en">Your pick</span></span>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <p class="caption leap-foot"><svg class="ico t-orange" viewBox="0 0 120 160" aria-hidden="true"><use href="#sym-lead"/></svg><span><span class="i18n-zh"><b>祕訣：</b><span class="nw">首席成員替你組隊、</span><span class="nw">寫範本、排自動任務，</span><span class="nw">需求太模糊會先問你．</span><span class="nw">判斷和拍板，還是你</span></span><span class="i18n-en"><b>The trick:</b> the lead sets up teams and schedules, and asks if unsure · You make the final call</span></span></p>
+        </section>
+
         <!-- ============================================================
              15-1｜開場：指揮你的 AI 團隊（25 秒｜講完應在 0:25）【沿用 5-1，角標改字】
              事實依據：官網 Hero 標題「指揮你的 AI 團隊」（fact-sheet §一.1 核心定位）
              ============================================================ -->
-        <section class="slide l-cover s-cover is-active" data-title="開場：指揮你的 AI 團隊" data-en-data-title="Opening: Run your own AI team">
+        <section class="slide l-cover s-cover" data-title="開場：指揮你的 AI 團隊" data-en-data-title="Opening: Run your own AI team">
           <p class="chapter i18n-zh" aria-label="章節：為什麼"><span class="is-on">為什麼</span><span>是什麼</span><span>怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
           <p class="chapter i18n-en" aria-label="Section: Why"><span class="is-on">Why</span><span>What it is</span><span>How to use it</span><span>Is it safe?</span><span>Q&amp;A and next steps</span></p>
           <div class="cover-text">
@@ -2661,7 +2936,7 @@
 
         <!-- ============================================================
              15-4｜差在哪？比的是工作方式（60 秒｜講完應在 3:15）【新增】
-             事實依據：官網四大主張＋即時預覽／互動式回覆＋長期記憶與工作區脈絡＋待送出匣（fact-sheet §一.1）；fact-sheet §二 紅線 2 允許的「工作方式對比」。不點名任何其他產品或模型。
+             事實依據：官網四大主張＋即時預覽／互動式回覆＋長期記憶與工作區脈絡＋待送出匣（fact-sheet §一.1）；Word／Excel／PowerPoint 等 Office 檔直接預覽（正式版 2026-12-28.3）；fact-sheet §二 紅線 2 允許的「工作方式對比」。不點名任何其他產品或模型。
              ============================================================ -->
         <section class="slide l-compare s-diff" data-title="差在哪？比的是工作方式" data-en-data-title="What’s different? How you work">
           <p class="chapter i18n-zh" aria-label="章節：是什麼"><span>為什麼</span><span class="is-on">是什麼</span><span>怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
@@ -2709,7 +2984,7 @@
               <div class="diff-row" role="row" style="--i:3">
                 <span class="diff-k" role="rowheader"><svg class="ico t-blue" viewBox="0 0 120 100" aria-hidden="true"><use href="#sym-frame"/></svg><span class="i18n-zh">成品</span><span class="i18n-en">Result</span></span>
                 <span class="diff-a" role="cell" data-col="聊天視窗" data-en-data-col="Chat window"><span class="dt"><span class="i18n-zh">一段文字</span><span class="i18n-en">A block of text</span></span></span>
-                <span class="diff-b" role="cell" data-col="AI 小組" data-en-data-col="AI team"><span class="dt"><span class="i18n-zh"><span class="nw">可預覽的網頁、</span><span class="nw">圖表、比較表</span></span><span class="i18n-en">Web pages, charts and tables you can preview</span></span></span>
+                <span class="diff-b" role="cell" data-col="AI 小組" data-en-data-col="AI team"><span class="dt"><span class="i18n-zh"><span class="nw">網頁、圖表、比較表，</span><span class="nw">常見 Office 檔都能預覽</span></span><span class="i18n-en">Web pages, charts and tables you can preview, plus common Office files</span></span></span>
               </div>
               <div class="diff-row" role="row" style="--i:4">
                 <span class="diff-k" role="rowheader"><svg class="ico t-butter" viewBox="0 0 100 120" aria-hidden="true"><use href="#sym-notebook"/></svg><span class="i18n-zh">背景</span><span class="i18n-en">Context</span></span>
@@ -2785,7 +3060,7 @@
 
         <!-- ============================================================
              15-6｜組長幫你找人：3 種合作方式（55 秒｜講完應在 4:55）【新增】
-             事實依據：自動組隊並說明原因、內建範本（圓桌三方辯論、接力、平行）、首席審閱、11 位成員、自訂範本最多 8 位（fact-sheet §一.1 團隊圓桌）
+             事實依據：自動組隊並說明原因、內建範本（圓桌三方辯論、接力、平行）、首席審閱、11 位成員（fact-sheet §一.1 團隊圓桌）；一組預設最多 8 位、可在「設定 → 進階」調整（使用指南，正式版 2027-01-02）
              ============================================================ -->
         <section class="slide l-cards s-modes" data-title="組長幫你找人：3 種合作方式" data-en-data-title="The lead builds your team: 3 ways to work">
           <p class="chapter i18n-zh" aria-label="章節：是什麼"><span>為什麼</span><span class="is-on">是什麼</span><span>怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
@@ -2857,14 +3132,14 @@
                 </svg>
                 <span><span class="i18n-zh"><b>組長最後複查：</b><span class="nw">標出風險與待確認處</span></span><span class="i18n-en"><b>Lead review:</b> flags risks and points to check</span></span>
               </p>
-              <p class="caption modes-note"><span class="i18n-zh"><span class="nw">可混搭 11 種 AI 隊員．</span><span class="nw">自訂小組最多 8 位</span></span><span class="i18n-en">Mix 11 kinds of AI members · Custom teams of up to 8</span></p>
+              <p class="caption modes-note"><span class="i18n-zh"><span class="nw">可混搭 11 種 AI 隊員．</span><span class="nw">一組預設最多 8 位，可在設定調整</span></span><span class="i18n-en">Mix 11 kinds of AI members · Up to 8 per team by default, adjustable in Settings</span></p>
             </div>
           </div>
         </section>
 
         <!-- ============================================================
              15-7｜場景 1：整理資料夾，AI 直接開工（55 秒｜講完應在 5:50）【沿用＋擴充 5-5】
-             事實依據：首頁範例「整理會議筆記」（讀這週 4 場會議筆記 → 本週會議摘要.pdf → 寄給 3 位同事前跳出「需要你決定」確認卡；一位隊員從頭做到尾）、檔案瀏覽／預覽／下載與整個資料夾打包下載、會議筆記（即時速記、會後摘要與待辦；逐字稿屬另一功能，本頁不提）（fact-sheet §一.1）
+             事實依據：首頁範例「整理會議筆記」（讀這週 4 場會議筆記 → 本週會議摘要.pdf → 寄給 3 位同事前跳出「需要你決定」確認卡；一位隊員從頭做到尾）、檔案瀏覽／預覽／下載與整個資料夾打包下載、會議筆記（即時速記、會後摘要與待辦；正式版 2026-12-30.2 起可直接上傳 Teams、Google Meet、Zoom 匯出的 VTT／SRT／TXT 逐字稿檔）（fact-sheet §一.1）
              ============================================================ -->
         <section class="slide l-flow s-meeting" data-title="場景 1：整理資料夾，AI 直接開工" data-en-data-title="Scene 1: Sorting a folder, the AI gets right to work">
           <p class="chapter i18n-zh" aria-label="章節：怎麼用"><span>為什麼</span><span>是什麼</span><span class="is-on">怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
@@ -2921,7 +3196,7 @@
               </li>
             </ol>
             <div class="meet-foot">
-              <p class="mf-mic"><svg class="ico t-sage" viewBox="0 0 120 110" aria-hidden="true"><use href="#sym-mic"/></svg><span class="caption"><span class="i18n-zh">會議速記</span><span class="i18n-en">Meeting notes</span></span></p>
+              <p class="mf-mic"><svg class="ico t-sage" viewBox="0 0 120 110" aria-hidden="true"><use href="#sym-mic"/></svg><span class="caption"><span class="i18n-zh"><span class="nw">會議速記，</span><span class="nw">也能匯入 Teams、Zoom 逐字稿</span></span><span class="i18n-en">Meeting notes, or import a Teams or Zoom transcript</span></span></p>
               <p class="mf-box"><svg class="ico t-orange" viewBox="0 0 120 110" aria-hidden="true"><use href="#sym-box"/></svg><span><span class="i18n-zh"><span class="nw">成品存回資料夾，</span><span class="nw">也能整包下載</span></span><span class="i18n-en">Results go back in the folder, or download it all at once</span></span></p>
             </div>
           </div>
@@ -3125,7 +3400,7 @@
 
         <!-- ============================================================
              15-11｜場景 5：人在外面，手機也能看進度（50 秒｜講完應在 9:35）【沿用＋擴充 5-7 後半】
-             事實依據：Tailscale 手機遠端（同一個人帳號、私人連線網、一次性登入碼）、主畫面捷徑與鎖屏推播、手機看進度與傳檔（fact-sheet §一.1；§一.2 第 7 條）。不講任何安裝或設定步驟。
+             事實依據：Tailscale 手機遠端（同一個人帳號、私人連線網、一次性登入碼）、主畫面捷徑與鎖屏推播、手機看進度與傳檔（fact-sheet §一.1；§一.2 第 7 條）；2.5D 虛擬辦公室俯瞰每個 AI 小組的狀態，桌機與手機皆可用（正式版 2027-01-02）。不講任何安裝或設定步驟。
              ============================================================ -->
         <section class="slide l-split s-mobile" data-title="場景 5：人在外面，手機也能看進度" data-en-data-title="Scene 5: On the go, check progress on your phone">
           <p class="chapter i18n-zh" aria-label="章節：怎麼用"><span>為什麼</span><span>是什麼</span><span class="is-on">怎麼用</span><span>安心嗎</span><span>Q&amp;A 與下一步</span></p>
@@ -3140,6 +3415,7 @@
                 <li><svg class="ico t-sage" viewBox="0 0 60 70" aria-hidden="true"><use href="#sym-lock"/></svg><span><span class="i18n-zh"><span class="nw">只有你連得上的</span><span class="nw">私人連線</span></span><span class="i18n-en">A private connection only you can use</span></span></li>
                 <li><svg class="ico t-sage" viewBox="0 0 80 140" aria-hidden="true"><use href="#sym-phone"/></svg><span><span class="i18n-zh"><span class="nw">做完或要你拍板，</span><span class="nw">鎖屏就通知</span></span><span class="i18n-en">Lock-screen alerts when work is done or needs you</span></span></li>
                 <li><svg class="ico t-blue" viewBox="0 0 140 110" aria-hidden="true"><use href="#sym-folder"/></svg><span><span class="i18n-zh"><span class="nw">手機看回覆、</span><span class="nw">看檔案、傳檔案</span></span><span class="i18n-en">Read replies and view or upload files on your phone</span></span></li>
+                <li><svg class="ico t-orange" viewBox="0 0 140 130" aria-hidden="true"><use href="#sym-house"/></svg><span><span class="i18n-zh"><span class="nw">「虛擬辦公室」</span><span class="nw">看誰在忙</span></span><span class="i18n-en">A “Virtual Office” shows who’s busy</span></span></li>
               </ul>
               <p class="caption"><span class="i18n-zh">Tailscale（私人安全連線工具）</span><span class="i18n-en">Tailscale (a private, secure connection tool)</span></p>
             </div>
@@ -3185,7 +3461,7 @@
 
         <!-- ============================================================
              15-12｜12 大情境工具包，用到才拿出來（60 秒｜講完應在 10:35）【新增】
-             事實依據：12 種情境、158 項工具、按需掛載、自動組隊時最多動態推薦 3 項等你勾選；案例「結構化面試評分表」「月結財務對帳」、投資研究「僅供研究，非投資建議」（fact-sheet §一.1；§一.2 第 9 條）
+             事實依據：12 種情境、162 項工具（官網 2027-01-02；原寫 158）、按需掛載、自動組隊時最多動態推薦 3 項等你勾選；案例「結構化面試評分表」「月結財務對帳」、投資研究「僅供研究，非投資建議」（fact-sheet §一.1；§一.2 第 9 條）
              抽屜短名 → 官方全名：企劃原型＝產品規格與原型設計；行銷文案＝行銷、文案與影音內容；研究學習＝深度研究與學習；財務法務＝財務對帳與法務審閱；投資研究＝投資與市場研究；客戶營運＝客戶溝通與營運；招募人資＝招募與人資；資料分析＝資料工程、分析與 AI 建模；軟體開發＝軟體開發與發佈；遊戲 3D＝遊戲開發與 3D 建模；硬體設計＝硬體設計與嵌入式系統；資安防護＝資安防護與應用安全
              ============================================================ -->
         <section class="slide l-split s-kits" data-title="12 大情境工具包，用到才拿出來" data-en-data-title="12 scenario kits, used only when needed">
@@ -3196,7 +3472,7 @@
           </header>
           <div class="slide-body">
             <div class="split-text">
-              <p class="kit-nums"><span class="kit-num"><span class="big-num">12</span><span class="i18n-zh"> 種情境</span><span class="i18n-en"> scenarios</span></span><span class="kit-num"><span class="big-num">158</span><span class="i18n-zh"> 項工具</span><span class="i18n-en"> tools</span></span></p>
+              <p class="kit-nums"><span class="kit-num"><span class="big-num">12</span><span class="i18n-zh"> 種情境</span><span class="i18n-en"> scenarios</span></span><span class="kit-num"><span class="big-num">162</span><span class="i18n-zh"> 項工具</span><span class="i18n-en"> tools</span></span></p>
               <ul class="points">
                 <li><span class="i18n-zh">各行各業的工具箱</span><span class="i18n-en">Toolboxes for every line of work</span></li>
                 <li><span class="i18n-zh"><span class="nw">組長最多推薦 3 項，</span><span class="nw">你勾了才用</span></span><span class="i18n-en">The lead suggests up to 3; nothing is used until you tick it</span></li>
@@ -3278,7 +3554,7 @@
 
         <!-- ============================================================
              15-14｜主導權在你手上：5 道關卡（60 秒｜講完應在 12:35）【新增】
-             事實依據：#control 與 #safety 四級檔案權限（唯讀／允許修改檔案／替我核准／完全存取，每個對話分開設定）、待送出匣、每次改檔留差異與快照、關鍵決定先發問與回覆中可插話、密鑰與登入交給你（fact-sheet §一.1 人機把關）
+             事實依據：#control 與 #safety 四級檔案權限（唯讀／允許修改檔案／替我核准／完全存取，每個對話分開設定）、待送出匣（正式版 2026-12-31.1 起，各對話待送出的項目可在通知匣集中批次審核）、每次改檔留差異與快照、關鍵決定先發問與回覆中可插話、密鑰與登入交給你（fact-sheet §一.1 人機把關）
              ============================================================ -->
         <section class="slide l-flow s-gates" data-title="主導權在你手上：5 道關卡" data-en-data-title="You stay in charge: 5 checkpoints">
           <p class="chapter i18n-zh" aria-label="章節：安心嗎"><span>為什麼</span><span>是什麼</span><span>怎麼用</span><span class="is-on">安心嗎</span><span>Q&amp;A 與下一步</span></p>
@@ -3315,7 +3591,7 @@
                   <use href="#sym-outbox" x="8" y="48" width="116" height="80" class="t-sage"/>
                   <use href="#sym-stamp" x="104" y="4" width="68" height="83" class="t-sage"/>
                 </svg>
-                <p class="gate-cap"><span class="num">2</span><span><span class="i18n-zh"><span class="nw">寄出前</span><span class="nw">等你點頭</span></span><span class="i18n-en">Waits for your OK before sending</span></span></p>
+                <p class="gate-cap"><span class="num">2</span><span><span class="i18n-zh"><span class="nw">寄出前</span><span class="nw">等你點頭</span></span><span class="i18n-en">Waits for your OK before sending</span></span><span class="gate-sub"><span class="i18n-zh"><span class="nw">各對話待寄的，</span><span class="nw">集中一次審</span></span><span class="i18n-en">Review all pending sends in one place</span></span></p>
               </li>
               <li class="gate">
                 <svg class="gate-fig" viewBox="0 0 180 136" role="img" aria-label="一張像追蹤修訂的紙：刪除的字畫上刪除線、新增的字加底線和加號，背後疊著一張底稿" data-en-aria-label="A page like tracked changes: deleted words crossed out and new words underlined with plus signs, with the original underneath">
@@ -3354,7 +3630,7 @@
 
         <!-- ============================================================
              15-15｜常見問題①：錢與門檻（50 秒｜講完應在 13:25）【新增】
-             事實依據：#faq 授權（自己的內部業務、非商業或個人用途免費）與 AI 費用由各服務商計費、11 位成員先有 1 位即可、支援系統（Apple 晶片 Mac、Windows、Linux）（fact-sheet §一.1 費用授權；§一.2 第 1 條）
+             事實依據：#faq 授權（自己的內部業務、非商業或個人用途免費）與 AI 費用由各服務商計費、11 位成員先有 1 位即可、支援系統（Apple 晶片 Mac、Windows x64／Arm64、Linux x64／Arm64；正式版 2027-01-02 下載檔）、不安裝也能在自己的 GitHub Codespaces 試用（README 2027-01-02）、內建 AI 協作引導四階段（正式版 2026-12-31.2；這是產品自己的入門步驟，不是開場的五階模型）（fact-sheet §一.1 費用授權；§一.2 第 1 條）
              ============================================================ -->
         <section class="slide l-cards s-faq" data-title="常見問題 1：錢與門檻" data-en-data-title="FAQ 1: Cost and skills">
           <p class="chapter i18n-zh" aria-label="章節：Q&amp;A 與下一步"><span>為什麼</span><span>是什麼</span><span>怎麼用</span><span>安心嗎</span><span class="is-on">Q&amp;A 與下一步</span></p>
@@ -3374,11 +3650,13 @@
                   <svg class="ico qa-ico" viewBox="0 0 140 100" aria-hidden="true"><use href="#sym-nokeys" class="t-blue"/></svg>
                   <h3><span class="i18n-zh"><span class="nw">要會</span><span class="nw">寫程式嗎？</span></span><span class="i18n-en">Do I need to code?</span></h3>
                   <p><span class="i18n-zh"><span class="nw">不用，</span><span class="nw">說中文、</span><span class="nw">點按鈕就好</span></span><span class="i18n-en">No. Just say what you need and click buttons</span></p>
+                  <p class="qa-more"><span class="i18n-zh"><span class="nw">內建「AI 協作引導」，</span><span class="nw">分 4 階段練習帶 AI 小組</span></span><span class="i18n-en">Built-in “AI collaboration coaching”: 4 stages of practice leading an AI team</span></p>
                 </article>
                 <article class="card qa t-blue" style="--rot:-.8deg">
                   <svg class="ico qa-ico" viewBox="0 0 140 100" aria-hidden="true"><use href="#sym-laptop" class="t-blue"/></svg>
                   <h3><span class="i18n-zh">我的電腦能用嗎？</span><span class="i18n-en">Will it run on my computer?</span></h3>
-                  <p><span class="i18n-zh"><span class="nw">Mac（Apple 晶片）</span><br><span class="nw">Windows、Linux</span></span><span class="i18n-en">Mac (Apple chip)<br>Windows, Linux</span></p>
+                  <p><span class="i18n-zh"><span class="nw">Mac（Apple 晶片）</span><br><span class="nw">Windows、Linux（含 Arm）</span></span><span class="i18n-en">Mac (Apple chip)<br>Windows, Linux (incl. Arm)</span></p>
+                  <p class="qa-more"><span class="i18n-zh"><span class="nw">不想安裝？</span><span class="nw">用 GitHub 帳號先試用</span></span><span class="i18n-en">Rather not install? Try it with a GitHub account</span></p>
                 </article>
               </div>
               <svg class="board-q" viewBox="0 0 80 110" aria-hidden="true"><path class="accent-line sk t-orange" style="stroke-width:calc(var(--sw-1) * 2.2)" d="M18 34c0-16 12-26 26-26s26 10 26 24c0 18-24 20-24 40"/><circle class="accent t-orange" cx="46" cy="94" r="7"/></svg>
@@ -3499,7 +3777,7 @@
       <button class="deck-btn" type="button" data-action="prev" aria-label="上一頁" data-en-aria-label="Previous slide" title="上一頁（←）" data-en-title="Previous slide (←)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
-      <span class="deck-counter" aria-hidden="true">1 / 17</span>
+      <span class="deck-counter" aria-hidden="true">1 / 19</span>
       <button class="deck-btn" type="button" data-action="next" aria-label="下一頁" data-en-aria-label="Next slide" title="下一頁（→／Space）" data-en-title="Next slide (→ / Space)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
@@ -3982,6 +4260,19 @@
           viewport.addEventListener('pointercancel', function () {
             swipeId = null;
           }, { passive: true });
+
+          /* 2027-01：手機上從中文字上往右滑時，瀏覽器會把手勢搶去（pointercancel），翻不回上一頁。
+             看得出是橫滑（橫向 ≥ 8px 且大於直向 1.5 倍）才攔下，直向捲動照常。 */
+          var touchPt = null;
+          viewport.addEventListener('touchstart', function (e) {
+            touchPt = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+          }, { passive: true });
+          viewport.addEventListener('touchmove', function (e) {
+            if (!touchPt || e.touches.length !== 1 || !e.cancelable) return;
+            var tdx = Math.abs(e.touches[0].clientX - touchPt[0]);
+            var tdy = Math.abs(e.touches[0].clientY - touchPt[1]);
+            if (tdx >= 8 && tdx > 1.5 * tdy) e.preventDefault();
+          }, { passive: false });
         }
 
         /* Hash 導覽與同步 */
@@ -4085,6 +4376,35 @@
         document.addEventListener('deck:change', clearAll);
         document.addEventListener('ix:change', function (e) {
           if (e.target && e.target.querySelector && e.target.querySelector('.ix-confirm')) clearAll();
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+  </script>
+  <script>
+    /* 開場 A（新第 1 頁）：點選五階之一。選到的格子標「你在這」，下方換成那一層的原文引句與下一頁提示；
+       選擇記在 .deck[data-picked]，第 2 頁據此標出「你剛選的」。再點一次取消。翻頁不清除。 */
+    (function () {
+      'use strict';
+      function init() {
+        var slide = document.querySelector('.s-level');
+        if (!slide) return;
+        var deck = document.querySelector('.deck');
+        var btns = Array.prototype.slice.call(slide.querySelectorAll('button.rung[data-level]'));
+        function pick(v) {
+          btns.forEach(function (b) {
+            b.setAttribute('aria-pressed', v && b.getAttribute('data-level') === v ? 'true' : 'false');
+          });
+          [slide, deck].forEach(function (el) {
+            if (!el) return;
+            if (v) el.setAttribute('data-picked', v); else el.removeAttribute('data-picked');
+          });
+        }
+        btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var v = b.getAttribute('data-level');
+            pick(slide.getAttribute('data-picked') === v ? '' : v);
+          });
         });
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

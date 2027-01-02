@@ -15,7 +15,7 @@
 
 這裡有兩份投影片，都給一般上班族看，沒有講者也能自己一頁頁翻閱；網站首頁（`home.html`）介紹兩份的差別，幫你挑該看哪一份：
 
-- **15 分鐘介紹版**（`15min-no-notes.html`）：17 頁，介紹 [Harness Relay](https://harnessrelay.app/) 能幫你做什麼。
+- **15 分鐘介紹版**（`15min-no-notes.html`）：19 頁，先用 2 頁互動開場帶你看自己的 AI 成熟度在哪一層，再介紹 [Harness Relay](https://harnessrelay.app/) 能幫你做什麼。
 - **詳細使用教學**（`howto.html`）：17 頁，用 11 張去敏處理的真實介面截圖，帶你認得畫面、學會 8 個日常操作，再帶走一套「說、組、看、核、留」5 步驟工作法。截圖裡的示範資料皆為虛構。
 
 兩份互相連結：介紹版最後一頁可以點進教學，教學封面可以點回介紹版。
@@ -52,8 +52,8 @@ Harness Relay 是在你電腦上執行的 AI 工作區：說出想完成的事�
 | 第一頁／最後一頁 | Home ／ End |
 | 全螢幕 | F 鍵，或點操控列的全螢幕鈕 |
 | 觸控裝置 | 左右滑動翻頁；手機直式畫面每頁改成單欄，由上往下捲動閱讀 |
-| 互動頁 | 第 3 頁可以切換「一個 AI 聊天視窗／AI 小組圓桌」並點確認卡；第 9 頁依序點 1、2、3 看「點哪改哪」的修改過程 |
-| 存成 PDF | 用瀏覽器的列印功能另存 PDF：17 頁、16:9，印出目前顯示的語言，不會印出操控列 |
+| 互動頁 | 第 1 頁可以點選最像你的 AI 成熟度（Level 1～5），翻到第 2 頁會標出你選的那一層；第 5 頁可以切換「一個 AI 聊天視窗／AI 小組圓桌」並點確認卡；第 11 頁依序點 1、2、3 看「點哪改哪」的修改過程 |
+| 存成 PDF | 用瀏覽器的列印功能另存 PDF：19 頁、16:9，印出目前顯示的語言，不會印出操控列 |
 
 ### 詳細使用教學怎麼看
 
@@ -83,7 +83,7 @@ Harness Relay 是在你電腦上執行的 AI 工作區：說出想完成的事�
 
 Two decks for everyday office workers. Neither needs a presenter, so anyone can page through them on their own. The site's home page (`home.html`) explains how they differ and helps you pick one:
 
-- **15-minute intro** (`15min-no-notes.html`): 17 slides on what [Harness Relay](https://harnessrelay.app/) can do for you.
+- **15-minute intro** (`15min-no-notes.html`): 19 slides. A 2-slide interactive opener helps you find your AI level, then the deck shows what [Harness Relay](https://harnessrelay.app/) can do for you.
 - **How-to guide** (`howto.html`): 17 slides with 11 real screenshots of the app, cleaned of personal data. Learn the screen and 8 everyday moves, then take home a 5-step routine: Brief, Team, Tweak, Check, Keep. All sample data in the screenshots is made up.
 
 The two link to each other: the intro's last slide links to the guide, and the guide's cover links back to the intro.
@@ -120,8 +120,8 @@ The home page and each deck have Traditional Chinese and English in the same HTM
 | First / last slide | Home / End |
 | Full screen | Press F, or use the full-screen button in the control bar |
 | Touch devices | Swipe left or right; on a phone held upright, each slide switches to a single column you scroll down |
-| Interactive slides | On slide 3, switch between "One AI chat" and "AI team" and tap the approval card. On slide 9, tap 1, 2 and 3 in order to watch "point at what to fix" in action |
-| Save as PDF | Print from the browser and save as PDF: 17 pages at 16:9 in the language on screen, without the control bar |
+| Interactive slides | On slide 1, tap the AI level (1–5) most like you; slide 2 marks the level you picked. On slide 5, switch between "One AI chat" and "AI team" and tap the approval card. On slide 11, tap 1, 2 and 3 in order to watch "point at what to fix" in action |
+| Save as PDF | Print from the browser and save as PDF: 19 pages at 16:9 in the language on screen, without the control bar |
 
 ### How to use the how-to guide
 
