@@ -5,6 +5,7 @@
 - **網站首頁 / Home page**: https://harness-relay-intro.onrender.com （先看這裡：兩份投影片各講什麼、什麼時候看哪一份 / Start here: what each deck covers and when to use it）
 - **15 分鐘介紹 / 15-minute intro**: https://harness-relay-intro.onrender.com/15min-no-notes.html
 - **詳細使用教學 / How-to guide**: https://harness-relay-intro.onrender.com/howto.html
+- **GitHub Pages 備援網址 / GitHub Pages mirror**: https://cyyeh.github.io/harness-relay-intro/ （內容同上，每次更新 main 自動發布 / Same pages, published on every push to main）
 - **Harness Relay 官網 / Official website**: https://harnessrelay.app/ （中文版 / Chinese: https://harnessrelay.app/zh-TW/）
 
 ---
@@ -74,6 +75,7 @@ Harness Relay 是在你電腦上執行的 AI 工作區：說出想完成的事�
 | `15min-no-notes.html` | 15 分鐘介紹版（網址 `/15min-no-notes.html`）。單一 HTML 檔，不需要網路、不載入任何外部資源，下載後直接用瀏覽器開啟也能用 |
 | `howto.html` | 詳細使用教學（網址 `/howto.html`）。單一 HTML 檔，11 張截圖已直接嵌在檔案裡，同樣不需要網路、不載入外部資源 |
 | `render.yaml` | [Render](https://render.com/) 靜態網站設定：建置時先清空 `public/`，把 `home.html` 複製成 `index.html`，再複製 `15min-no-notes.html` 與 `howto.html`；不發布其他檔案 |
+| `.github/workflows/pages.yml` | GitHub Pages 發布流程：每次 push 到 `main`，用和 Render 相同的方式發布這 3 頁到 https://cyyeh.github.io/harness-relay-intro/ |
 
 ---
 
@@ -142,3 +144,4 @@ Paging, full screen, switching languages and saving as PDF work as in the table 
 | `15min-no-notes.html` | The 15-minute intro (at `/15min-no-notes.html`). A single HTML file that needs no internet connection and loads nothing from outside, so you can also download it and open it in any browser |
 | `howto.html` | The how-to guide (at `/howto.html`). A single HTML file with all 11 screenshots built in, so it also needs no internet connection and loads nothing from outside |
 | `render.yaml` | [Render](https://render.com/) static site settings: the build empties `public/`, copies `home.html` to `index.html`, then copies `15min-no-notes.html` and `howto.html`. Nothing else is published |
+| `.github/workflows/pages.yml` | GitHub Pages workflow: on every push to `main`, publishes the same 3 pages the same way to https://cyyeh.github.io/harness-relay-intro/ |

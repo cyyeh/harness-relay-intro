@@ -1,0 +1,49 @@
+# GitHub Pages：和 render.yaml 發布同樣的 3 頁（皆中英雙語、單檔自包含）。
+# 網站首頁 home.html 發布成 index.html；/15min-no-notes.html 是 15 分鐘介紹，/howto.html 是詳細使用教學。
+# 網址：https://cyyeh.github.io/harness-relay-intro/ 。每次 push 到 main 自動更新，也可在 Actions 頁手動執行。
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage Pages artifact
+        run: |
+          mkdir -p _site
+          cp home.html _site/index.html
+          cp 15min-no-notes.html howto.html _site/
+          touch _site/.nojekyll
+          ls -lh _site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
